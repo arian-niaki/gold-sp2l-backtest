@@ -1,0 +1,16 @@
+{
+  "name": "gold-sp2l-backtest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fibo Retracement (Fibonacci pullback) 5-minute backtest on 11 symbols x 6 variants with real costs",
+  "scripts": {
+    "download": "bash scripts/download_data.sh",
+    "backtest": "node scripts/run_backtest.mjs",
+    "report": "node scripts/make_report.mjs",
+    "all": "npm run backtest && npm run report"
+  },
+  "dependencies": {
+    "dukascopy-node": "^1.52.0"
+  }
+}

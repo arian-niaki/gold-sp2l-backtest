@@ -1,2 +1,82 @@
-# gold-sp2l-backtest
-Fibo Retracement (Fibonacci pullback) 5-minute backtest: 11 symbols x 6 variants, 2021-2025, with costs and reports
+# Fibo Retracement Backtest (11 symbols x 6 variants)
+
+5-minute backtest of the Persian "استراتژی فیبو برگشتی" (Fibonacci pullback) rules on the 11-symbol report set:
+
+`NDXUSD, DJIUSD, ETHUSD, BRNUSD, XAUUSD, SPXUSD, DAXEUR, XAGUSD, DSHUSD, LTCUSD, EURUSD`
+
+Period: **2021-01-01 to 2025-12-30** (60 months). In-sample: Jan 2021-Jun 2024. Holdout: Jul 2024-Dec 2025.  
+Data: Dukascopy 5-minute bid candles. One independent **$10,000** account per symbol and variant.
+
+## Result in one line
+
+**No symbol and no variant is profitable after costs.** 0 of 66 combinations have positive net return, profit factor above 1.00, positive in-sample return or positive holdout return.
+
+- Least negative: **DJIUSD V2** — net **-58.84%**, 518 trades, win rate 80.5%, PF 0.63, max DD 63.32%, 22 positive / 38 losing months, in-sample -45.94%, holdout -23.87%.
+- Highest profit factor: **DJIUSD V4** — PF 0.69 (net -99.88%).
+- Lowest profit factor: **XAGUSD V2** — PF 0.20 (net -90.15%, 507 trades, 5/55 months). 21 of 66 combinations finish at about -100%.
+
+Full results, long/short split, in-sample vs holdout, cost breakdown, the six variant definitions and all assumptions are in **[results/REPORT.md](results/REPORT.md)**. A Persian summary is at the end of that report.
+
+## Variants
+
+| ID | Divergence | Target | Position blocking |
+|---|---|---|---|
+| V1 | no | simple | block until previous closes |
+| V2 | RSI(14) regular | simple | allow overlap |
+| V3 | no | simple | allow overlap |
+| V4 | no | dual (50% at -0.414, 50% at -0.272) | block until previous closes |
+| V5 | RSI(14) regular | dual | allow overlap |
+| V6 | no | dual | allow overlap |
+
+## Levels used
+
+For a short setup (0 = swing high, 1 = swing low; mirrored for longs):
+
+- Entry 1: **-0.272**, size 1
+- Entry 2: **-0.618**, size 2 (2x entry 1)
+- Target 1: **0** (when only entry 1 fills)
+- Target 2: **-0.414** (when entry 2 fills; simple target exits all units)
+- Dual target: 50% at **-0.414**, then stop moves to candle close beyond **-0.618**, remaining 50% at **-0.272**
+- Stop: candle close beyond **-0.87** (short above / long below)
+- Cancel: **0.786** retracement before entry 1
+
+## Costs
+
+- Spread: half on entry and half on exit of every leg.
+- Commission: **$4.20 per lot round turn** for EURUSD (100k), XAUUSD (100 oz) and XAGUSD (5000 oz). Zero commission on indices, Brent and crypto.
+- Swap/financing: **0.015% of notional per calendar day**, both directions.
+- Crypto: leverage cap 1:10; weekend candles removed.
+- EURUSD cost spec: 1.2 pips spread + $4.20 per lot round turn.
+
+## Reproduce
+
+Requires Node.js 20+ and network access for the data download.
+
+```bash
+npm install
+npm run download      # downloads 11 x 5-minute Dukascopy CSV files into data/raw/
+npm run backtest      # writes results/summary.csv, monthly_returns.csv, summary.json
+npm run report        # writes results/REPORT.md
+```
+
+Or run both steps with `npm run all`.
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `src/config.mjs` | Symbols, cost specs, six variants, strategy parameters |
+| `src/engine.mjs` | Data loader, ATR/RSI, pivot/fib signal generator, cost-aware simulator |
+| `scripts/run_backtest.mjs` | Runs 11 symbols x 6 variants and writes the CSV/JSON results |
+| `scripts/make_report.mjs` | Builds `results/REPORT.md` from `results/summary.csv` |
+| `scripts/download_data.sh` | Re-downloads the 5-minute Dukascopy data |
+| `results/REPORT.md` | Full report, assumptions, Persian summary |
+| `results/summary.csv` | All 66 rows with net %, trades, win rate, PF, DD, months, long/short, IS/OOS, costs |
+| `results/monthly_returns.csv` | Monthly returns for all 66 symbol-variant runs (generated locally by `npm run backtest`) |
+| `results/summary.json` | Machine-readable summary and signal counts (generated locally by `npm run backtest`) |
+
+## Notes and limitations
+
+- The strategy wins most trades but has a negative payoff skew. The stop is executed at the **candle close** beyond -0.87, so overshoot makes average losses much larger than 1R. Win rates of 70-83% are not enough for this payoff, and costs make the loss larger. Gross P/L before spread, commission and swap is negative for every variant.
+- When entry 2 and a target are both inside the same candle, the backtest assumes entry 2 fills and the target does not hit in that candle. This is a conservative path rule because 5-minute OHLC data does not give the intrabar sequence.
+- The brief does not specify exact swing detection. The test uses 12-bar fractal pivots (1 hour each side), alternating swings, and a minimum swing size of 2 x ATR(14). A sensitivity check in the report shows negative results for 12/24/48/96-bar lookbacks on XAUUSD V1.
