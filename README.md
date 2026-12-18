@@ -56,10 +56,9 @@ Requires Node.js 20+ and network access for the data download.
 npm install
 npm run download      # downloads 11 x 5-minute Dukascopy CSV files into data/raw/
 npm run backtest      # writes results/summary.csv, monthly_returns.csv, summary.json
-npm run report        # writes results/REPORT.md
 ```
 
-Or run both steps with `npm run all`.
+`npm run all` runs the same backtest step.
 
 ## Files
 
@@ -68,7 +67,6 @@ Or run both steps with `npm run all`.
 | `src/config.mjs` | Symbols, cost specs, six variants, strategy parameters |
 | `src/engine.mjs` | Data loader, ATR/RSI, pivot/fib signal generator, cost-aware simulator |
 | `scripts/run_backtest.mjs` | Runs 11 symbols x 6 variants and writes the CSV/JSON results |
-| `scripts/make_report.mjs` | Builds `results/REPORT.md` from `results/summary.csv` |
 | `scripts/download_data.sh` | Re-downloads the 5-minute Dukascopy data |
 | `results/REPORT.md` | Full report, assumptions, Persian summary |
 | `results/summary.csv` | All 66 rows with net %, trades, win rate, PF, DD, months, long/short, IS/OOS, costs |

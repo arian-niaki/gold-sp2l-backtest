@@ -7,8 +7,7 @@
   "scripts": {
     "download": "bash scripts/download_data.sh",
     "backtest": "node scripts/run_backtest.mjs",
-    "report": "node scripts/make_report.mjs",
-    "all": "npm run backtest && npm run report"
+    "all": "npm run backtest"
   },
   "dependencies": {
     "dukascopy-node": "^1.52.0"
