@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Fibo Retracement (Fibonacci pullback) 5-minute backtest on 11 symbols x 6 variants with real costs, plus filters, R:R models and weekly refit",
+  "description": "Fibo Retracement 5m backtest and AS Trade Indicator Scalp1 ATR trailing-stop backtest (1m/5m/15m/60m, R:R exits, filters, tuning, weekly refit) on 11 symbols with real costs",
   "scripts": {
     "download": "bash scripts/download_data.sh",
     "backtest": "node scripts/run_backtest.mjs",
@@ -13,7 +13,14 @@
     "combos": "node scripts/run_combos.mjs",
     "weekly": "node scripts/run_weekly.mjs",
     "report:filters": "node scripts/make_report_filters.mjs",
-    "all:filters": "node scripts/run_filters.mjs && node scripts/run_rr.mjs && node scripts/run_combos.mjs && node scripts/run_weekly.mjs && node scripts/make_report_filters.mjs"
+    "all:filters": "node scripts/run_filters.mjs && node scripts/run_rr.mjs && node scripts/run_combos.mjs && node scripts/run_weekly.mjs && node scripts/make_report_filters.mjs",
+    "scalp:download": "bash scripts/download_1m.sh",
+    "scalp:data": "python3 python/data_summary.py",
+    "scalp:grid": "python3 python/run_scalp_grid.py --workers 2",
+    "scalp:filters": "python3 python/run_scalp_filters.py --phase 1 && python3 python/run_scalp_filters.py --phase 2",
+    "scalp:weekly": "python3 python/run_scalp_weekly.py --workers 2",
+    "scalp:report": "python3 python/make_report_scalp.py",
+    "scalp:all": "python3 python/data_summary.py && python3 python/run_scalp_grid.py --workers 2 && python3 python/run_scalp_filters.py --phase 1 && python3 python/run_scalp_filters.py --phase 2 && python3 python/run_scalp_weekly.py --workers 2 && python3 python/make_report_scalp.py"
   },
   "dependencies": {
     "dukascopy-node": "^1.52.0"

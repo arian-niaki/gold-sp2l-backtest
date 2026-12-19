@@ -10,3 +10,14 @@ results/is_analysis.txt
 package-lock.json
 scripts/make_report.mjs
 results/weekly_choices.csv
+data/raw1m/
+results/scalp_parts/
+results/scalp_tuning.csv
+results/scalp_both_positive.csv
+results/scalp_default.csv
+results/scalp_best_tuned.csv
+results/scalp_filters_single.csv
+results/scalp_filter_combos.csv
+results/download_1m.log
+__pycache__/
+*.pyc

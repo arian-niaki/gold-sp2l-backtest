@@ -1,0 +1,7 @@
+// AS Trade Indicator Scalp1 (williew1), Pine v4
+// ATR trailing stop: ATR period 5, multiplier 3.5
+// xATR = atr(5); nLoss = 3.5 * xATR
+// trailing stop ratchets up/down with close; flips side when close crosses it
+// Long  = crossover(close, xATRTrailingStop)
+// Short = crossunder(close, xATRTrailingStop)
+// alerts on bar close only; no TP, no RR, no filters in original

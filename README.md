@@ -31,6 +31,25 @@ npm run report:filters
 npm run all:filters
 ```
 
+## Third stage: AS Trade Indicator Scalp1 (ATR trailing stop), 1m/5m/15m/60m
+
+Port of "AS Trade Indicator Scalp1" by williew1 (Pine v4, ATR(5) x 3.5 trailing stop) on 1-minute Dukascopy bid data for the same 11 symbols, 2021-01-01..2025-12-30, with 5m/15m/60m bars built from the 1m bars. Adds fixed R:R exits (1R, 1.5R, 2R, 3R, hard stop = entry trailing stop), break-even-after-1R variants, 13 filters, per-symbol ATR period (3..20) and multiplier (1.5..6) tuning, and a weekly rolling refit. Full report: **[results/REPORT_SCALP.md](results/REPORT_SCALP.md)**. Clean Python port: `python/scalp_strategy.py`; Pine v6 with R:R and filters exposed: `pine/AS_Trade_Scalp1_RR_Filters.pine`.
+
+Short version: the default ATR(5) x 3.5 stop loses on every timeframe (pooled IS average -95% on 1m/5m, -85% on 15m, -46% on 60m). Fixed 2R-3R targets cut the pooled loss sharply on 5m-60m. Per-symbol tuning gives 8 of 44 symbol-timeframe pairs positive in both in-sample and holdout (DAXEUR 15m/60m, ETHUSD 60m, NDXUSD 15m, LTCUSD 15m/60m, DJIUSD 60m, XAUUSD 15m), out of 1,260 alternatives per pair, so treat them as hypotheses. No single filter or small combination improves the pooled holdout result. Weekly refit underperforms a single IS-picked candidate on average in every timeframe (only NDXUSD 60m rolling is positive in both periods).
+
+```bash
+bash scripts/download_1m.sh                  # 1m bid data -> data/raw1m/ (not committed, ~1.1 GB)
+npm run scalp:data                           # results/scalp_data_summary.csv
+npm run scalp:grid                           # 55,440 tuning backtests -> results/scalp_tuning.csv etc.
+npm run scalp:filters                         # single filters and combos
+npm run scalp:weekly                          # rolling weekly refit, 44 runs, 1,360 candidates each
+npm run scalp:report                          # results/REPORT_SCALP.md
+# or all at once (needs numpy and numba):
+npm run scalp:all
+```
+
+Python requirements for the fast engine: `pip install numpy numba` (`python/scalp_strategy.py` uses only the standard library).
+
 ## Variants
 
 | ID | Divergence | Target | Position blocking |
