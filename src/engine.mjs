@@ -48,7 +48,7 @@ export function loadBars(filePath, { crypto = false } = {}) {
   };
 }
 
-function computeAtr(bars, length) {
+export function computeAtr(bars, length) {
   const { n, high, low, close } = bars;
   const atr = new Float64Array(n);
   const tr = new Float64Array(n);
@@ -71,7 +71,7 @@ function computeAtr(bars, length) {
   return atr;
 }
 
-function computeRsi(bars, length) {
+export function computeRsi(bars, length) {
   const { n, close } = bars;
   const rsi = new Float64Array(n);
   rsi.fill(50);
@@ -168,25 +168,30 @@ export function generateSignals(bars) {
         : L < low[prevSameIdx] && rsi[pivotIdx] > rsi[prevSameIdx]);
 
     let validated = false;
+    let validatedIdx = -1;
     let invalid = false;
     let missed = false;
+    let minLow = low[pivotIdx];
+    let maxHigh = high[pivotIdx];
 
     // Check what happened between the pivot and the fractal confirmation bar.
     // Entry on or before the confirmation bar is not allowed (it would need the future).
     for (let k = pivotIdx + 1; k <= confirmIdx; k++) {
       if (dir === -1) {
+        if (low[k] < minLow) minLow = low[k];
         if (low[k] <= cancel) { invalid = true; break; }
         if (!validated) {
           if (high[k] > H) { invalid = true; break; }
-          if (low[k] <= retrace) validated = true;
+          if (low[k] <= retrace) { validated = true; validatedIdx = k; }
         } else if (high[k] >= e1) {
           missed = true; break;
         }
       } else {
+        if (high[k] > maxHigh) maxHigh = high[k];
         if (high[k] >= cancel) { invalid = true; break; }
         if (!validated) {
           if (low[k] < L) { invalid = true; break; }
-          if (high[k] >= retrace) validated = true;
+          if (high[k] >= retrace) { validated = true; validatedIdx = k; }
         } else if (low[k] <= e1) {
           missed = true; break;
         }
@@ -198,31 +203,54 @@ export function generateSignals(bars) {
     for (let k = confirmIdx + 1; k < n; k++) {
       if (dir === -1) {
         if (!validated) {
+          if (low[k] < minLow) minLow = low[k];
           if (low[k] <= cancel) { invalid = true; break; }
           if (high[k] > H) { invalid = true; break; }
-          if (low[k] <= retrace) validated = true;
+          if (low[k] <= retrace) { validated = true; validatedIdx = k; }
           continue;
         }
+        // Do not include the trigger bar itself in the retracement depth:
+        // the pullback extreme must be known before entry.
         if (high[k] >= e1) { triggerIdx = k; break; }
+        if (low[k] < minLow) minLow = low[k];
         if (low[k] <= cancel) { invalid = true; break; }
       } else {
         if (!validated) {
+          if (high[k] > maxHigh) maxHigh = high[k];
           if (high[k] >= cancel) { invalid = true; break; }
           if (low[k] < L) { invalid = true; break; }
-          if (high[k] >= retrace) validated = true;
+          if (high[k] >= retrace) { validated = true; validatedIdx = k; }
           continue;
         }
         if (low[k] <= e1) { triggerIdx = k; break; }
+        if (high[k] > maxHigh) maxHigh = high[k];
         if (high[k] >= cancel) { invalid = true; break; }
       }
     }
     if (invalid || triggerIdx < 0) return;
+
+    const retraceDepth = Math.max(0, Math.min(1, dir === -1 ? (H - minLow) / range : (maxHigh - L) / range));
+    let reaction = false;
+    if (validatedIdx >= 0) {
+      const ro = bars.open[validatedIdx];
+      const rc = bars.close[validatedIdx];
+      const rh = bars.high[validatedIdx];
+      const rl = bars.low[validatedIdx];
+      const rb = rh - rl;
+      if (rb > 0) {
+        if (dir === -1) reaction = rc > ro && Math.min(ro, rc) - rl >= 0.25 * rb;
+        else reaction = rc < ro && rh - Math.max(ro, rc) >= 0.25 * rb;
+      }
+    }
 
     signals.push({
       dir,
       pivotIdx,
       confirmIdx,
       triggerIdx,
+      validateIdx: validatedIdx,
+      retraceDepth,
+      reaction,
       pivotTime: ts[pivotIdx],
       triggerTime: ts[triggerIdx],
       H,
