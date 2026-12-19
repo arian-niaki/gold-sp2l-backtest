@@ -3,11 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Fibo Retracement (Fibonacci pullback) 5-minute backtest on 11 symbols x 6 variants with real costs",
+  "description": "Fibo Retracement (Fibonacci pullback) 5-minute backtest on 11 symbols x 6 variants with real costs, plus filters, R:R models and weekly refit",
   "scripts": {
     "download": "bash scripts/download_data.sh",
     "backtest": "node scripts/run_backtest.mjs",
-    "all": "npm run backtest"
+    "all": "npm run backtest",
+    "filters": "node scripts/run_filters.mjs",
+    "rr": "node scripts/run_rr.mjs",
+    "combos": "node scripts/run_combos.mjs",
+    "weekly": "node scripts/run_weekly.mjs",
+    "report:filters": "node scripts/make_report_filters.mjs",
+    "all:filters": "node scripts/run_filters.mjs && node scripts/run_rr.mjs && node scripts/run_combos.mjs && node scripts/run_weekly.mjs && node scripts/make_report_filters.mjs"
   },
   "dependencies": {
     "dukascopy-node": "^1.52.0"

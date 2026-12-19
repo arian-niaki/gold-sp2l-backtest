@@ -1,8 +1,12 @@
 node_modules/
 data/raw/
 results/run.log
+results/*_run.log
 results/monthly_returns.csv
 results/summary.json
+results/is_analysis.txt
 *.log
 .DS_Store
 package-lock.json
+scripts/make_report.mjs
+results/weekly_choices.csv

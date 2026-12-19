@@ -17,6 +17,20 @@ Data: Dukascopy 5-minute bid candles. One independent **$10,000** account per sy
 
 Full results, long/short split, in-sample vs holdout, cost breakdown, the six variant definitions and all assumptions are in **[results/REPORT.md](results/REPORT.md)**. A Persian summary is at the end of that report.
 
+## Second stage: filters, R:R models, weekly refit
+
+Filters, exit/stop/lot-ratio variants and weekly rolling auto-optimization are in **[results/REPORT_FILTERS.md](results/REPORT_FILTERS.md)**. Short version: no filter, R:R case or filter combination is positive across the 11 symbols. Fixed 1R–3R targets with a 1:1 lot ratio roughly halve the pooled loss; the -0.414 all-units target is the worst. Weekly refit does not help on average. A few single-symbol cases are positive in both in-sample and holdout (DJIUSD V2 fixed_3R close, SPXUSD V4 `ny_open_only + divergence` fixed_3R hard, DAXEUR V4 `reaction_candle` fixed_1.5R hard, LTCUSD V2 `ny_open_only`), but they are selected from hundreds of alternatives and need forward testing.
+
+```bash
+npm run filters   # single filters, 594 rows
+npm run rr        # R:R grid, 924 rows
+npm run combos    # filter pairs/triples and filter x R:R, 1,936 rows
+npm run weekly    # weekly rolling refit, 3 pools
+npm run report:filters
+# or all of the above:
+npm run all:filters
+```
+
 ## Variants
 
 | ID | Divergence | Target | Position blocking |
