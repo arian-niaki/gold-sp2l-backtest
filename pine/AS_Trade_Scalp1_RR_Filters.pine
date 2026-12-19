@@ -1,0 +1,166 @@
+//@version=6
+// AS Trade Scalp1 — ATR trailing stop with R:R exits and filters
+// Port of "AS Trade Indicator Scalp1" by williew1 (Pine v4).
+// Original: xATR = atr(5), nLoss = 3.5*xATR, trailing stop ratchets with close;
+// Long = crossover(close, stop), Short = crossunder(close, stop); no TP, no filters.
+// Added here: fixed R:R exits (hard stop at the entry trailing stop), optional
+// break-even after +1R, and optional filters (HTF EMA, RSI, ADX, ATR percentile,
+// sessions, day of week, bar range vs ATR). Entries/exits at the signal bar close.
+strategy("AS Trade Scalp1 — RR + Filters", overlay=true, process_orders_on_close=true,
+     initial_capital=10000, default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.0, calc_on_every_tick=false)
+
+// ---------------------------------------------------------------- inputs ---
+grp = "Strategy (ATR trailing stop)"
+atrLen   = input.int(5, "ATR period", minval=1, maxval=50, group=grp)
+mult     = input.float(3.5, "ATR multiplier", minval=0.5, maxval=10.0, step=0.1, group=grp)
+
+grpR = "Risk / reward"
+exitMode = input.string("Trailing exit", "Exit model", options=["Trailing exit", "Fixed R target"], group=grpR)
+rrTarget = input.float(2.0, "Target in R (fixed R mode)", minval=0.5, maxval=10.0, step=0.25, group=grpR)
+beAfter1R = input.bool(false, "Move stop to break-even after +1R", group=grpR)
+riskPct  = input.float(1.0, "Risk per trade (% equity)", minval=0.1, maxval=10.0, group=grpR)
+
+grpF = "Filters"
+useHtfEma200 = input.bool(false, "HTF trend: close vs EMA200 on next timeframe up", group=grpF)
+useHtfEma50  = input.bool(false, "HTF trend: close vs EMA50 on next timeframe up", group=grpF)
+useRsi       = input.bool(false, "RSI(14) above 50 for long / below 50 for short", group=grpF)
+adxMode      = input.string("Off", "ADX(14) filter", options=["Off", "ADX >= 20", "ADX >= 25"], group=grpF)
+useAtrBand   = input.bool(false, "ATR(14) percentile in [25, 90] of trailing 30 days", group=grpF)
+sessionMode  = input.string("All", "Session (UTC entry time)", options=["All", "London 07-16", "NY open 13:30-17:00", "Skip Asia (no 00-07)"], group=grpF)
+skipMonday   = input.bool(false, "Skip Monday", group=grpF)
+skipFriday   = input.bool(false, "Skip Friday", group=grpF)
+minRangeAtr  = input.float(0.0, "Min signal-bar range in ATR (0 = off)", minval=0.0, maxval=5.0, step=0.25, group=grpF)
+
+// --------------------------------------------------------------- ATR stop ---
+xATR  = ta.atr(atrLen)
+nLoss = mult * xATR
+
+var float xATRTrailingStop = na
+prev = nz(xATRTrailingStop)
+if close > prev and close[1] > prev
+    xATRTrailingStop := math.max(prev, close - nLoss)
+else if close < prev and close[1] < prev
+    xATRTrailingStop := math.min(prev, close + nLoss)
+else
+    xATRTrailingStop := close > prev ? close - nLoss : close + nLoss
+
+longSignal  = ta.crossover(close, xATRTrailingStop)
+shortSignal = ta.crossunder(close, xATRTrailingStop)
+
+// ---------------------------------------------------------------- filters ---
+// Next timeframe up: 1m->5m, 5m->15m, 15m->60m, 60m->4H.
+nextTf = timeframe.in_seconds() <= 60 ? "5" :
+         timeframe.in_seconds() <= 300 ? "15" :
+         timeframe.in_seconds() <= 900 ? "60" : "240"
+htfEma200 = request.security(syminfo.tickerid, nextTf, ta.ema(close, 200), lookahead=barmerge.lookahead_off)
+htfEma50  = request.security(syminfo.tickerid, nextTf, ta.ema(close, 50),  lookahead=barmerge.lookahead_off)
+
+rsiVal = ta.rsi(close, 14)
+adx    = ta.dmi(14, 14)[2]  // [diplus, diminus, adx]
+atr14  = ta.atr(14)
+bars30d = math.max(1, int(30 * 86400 / timeframe.in_seconds()))
+atrPct = ta.percentrank(atr14, bars30d) / 100.0
+
+barRangeRatio = atr14 > 0 ? (high - low) / atr14[1] : 0.0
+
+isLong  = longSignal
+isShort = shortSignal
+
+okLong  = true
+okShort = true
+if useHtfEma200
+    okLong  := okLong  and close > htfEma200
+    okShort := okShort and close < htfEma200
+if useHtfEma50
+    okLong  := okLong  and close > htfEma50
+    okShort := okShort and close < htfEma50
+if useRsi
+    okLong  := okLong  and rsiVal > 50
+    okShort := okShort and rsiVal < 50
+if adxMode == "ADX >= 20"
+    okLong  := okLong  and adx >= 20
+    okShort := okShort and adx >= 20
+if adxMode == "ADX >= 25"
+    okLong  := okLong  and adx >= 25
+    okShort := okShort and adx >= 25
+if useAtrBand
+    okLong  := okLong  and atrPct >= 0.25 and atrPct <= 0.90
+    okShort := okShort and atrPct >= 0.25 and atrPct <= 0.90
+if sessionMode == "London 07-16"
+    okLong  := okLong  and hour >= 7 and hour < 16
+    okShort := okShort and hour >= 7 and hour < 16
+if sessionMode == "NY open 13:30-17:00"
+    inNy = hour * 60 + minute >= 810 and hour * 60 + minute < 1020
+    okLong  := okLong  and inNy
+    okShort := okShort and inNy
+if sessionMode == "Skip Asia (no 00-07)"
+    okLong  := okLong  and hour >= 7
+    okShort := okShort and hour >= 7
+if skipMonday
+    okLong  := okLong  and dayofweek != dayofweek.monday
+    okShort := okShort and dayofweek != dayofweek.monday
+if skipFriday
+    okLong  := okLong  and dayofweek != dayofweek.friday
+    okShort := okShort and dayofweek != dayofweek.friday
+if minRangeAtr > 0
+    okLong  := okLong  and barRangeRatio >= minRangeAtr
+    okShort := okShort and barRangeRatio >= minRangeAtr
+
+longEntry  = isLong  and okLong
+shortEntry = isShort and okShort
+
+// ------------------------------------------------------------------ orders ---
+var float hardStop   = na
+var float takeProfit = na
+var float entryPrice = na
+var float riskDist   = na
+var bool  beDone     = false
+
+fixedMode = exitMode == "Fixed R target"
+flat      = strategy.position_size == 0
+
+if flat and (longEntry or shortEntry)
+    s = longEntry ? 1 : -1
+    entryPrice := close
+    hardStop   := xATRTrailingStop          // trailing stop value at entry = initial stop
+    riskDist   := math.abs(entryPrice - hardStop)
+    takeProfit := fixedMode ? entryPrice + s * rrTarget * riskDist : na
+    beDone     := false
+    if s == 1
+        strategy.entry("Long", strategy.long)
+    else
+        strategy.entry("Short", strategy.short)
+
+// Fixed R mode: hard stop at the initial trailing stop, target at k x R.
+// Optional break-even after +1R (checked on completed bars, conservative: the
+// stop and the target inside one bar are resolved stop-first by the broker).
+if fixedMode and not flat
+    isLongPos = strategy.position_size > 0
+    if beAfter1R and not beDone
+        reached1R = isLongPos ? high >= entryPrice + riskDist : low <= entryPrice - riskDist
+        if reached1R
+            hardStop := entryPrice
+            beDone := true
+    if isLongPos
+        strategy.exit("Exit L", from_entry="Long", stop=hardStop, limit=takeProfit)
+    else
+        strategy.exit("Exit S", from_entry="Short", stop=hardStop, limit=takeProfit)
+
+// Trailing exit mode: the opposite cross flips the position at the bar close.
+if not fixedMode
+    if shortSignal and strategy.position_size > 0
+        if okShort
+            strategy.entry("Short", strategy.short)
+        else
+            strategy.close("Long", comment="trail exit")
+    if longSignal and strategy.position_size < 0
+        if okLong
+            strategy.entry("Long", strategy.long)
+        else
+            strategy.close("Short", comment="trail exit")
+
+// ------------------------------------------------------------------- plots ---
+plot(xATRTrailingStop, "ATR trailing stop", color=close > xATRTrailingStop ? color.new(color.green, 0) : color.new(color.red, 0), linewidth=2)
+plotshape(longEntry and flat, "Long cross", shape.triangleup, location.belowbar, color.green, size=size.tiny)
+plotshape(shortEntry and flat, "Short cross", shape.triangledown, location.abovebar, color.red, size=size.tiny)
