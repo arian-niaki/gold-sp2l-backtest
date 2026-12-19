@@ -140,7 +140,10 @@ md += '## 5. Filter combinations and filter × R:R tests\n\nSelection used IS on
 for (const base of ['V2', 'V4']) md += `- ${base}: top filters ${selection[base].filters.map((f) => '`' + f + '`').join(', ')}; top R:R cases ${selection[base].rr.map((f) => '`' + f + '`').join(', ')}.\n`;
 md += '\n**Best configurations on pooled IS (≥300 IS trades, ranked by IS sum R):**\n\n| Base | Filter set | R:R case | IS avg % | Holdout avg % | IS sum R | Holdout sum R | +IS/11 | Both | Trades IS |\n|---|---|---|---:|---:|---:|---:|---:|---:|---:|\n';
 for (const x of pool(combos, (r) => `${r.base}|${r.filter_ids}|${r.rr_case}`).filter((x) => x.trIS >= 300).sort((a, b) => b.sumISR - a.sumISR).slice(0, 12)) {
-  const [base, f, c] = x.k.split('|');
+  const parts = x.k.split('|');
+  const base = parts[0];
+  const f = parts[1];
+  const c = parts.slice(2).join(' / ');
   md += `| ${base} | \`${f}\` | \`${c}\` | ${n(x.avgIS, 1)} | ${n(x.avgOOS, 1)} | ${n(x.sumISR, 0)} | ${n(x.sumOOSR, 0)} | ${x.posIS} | ${x.both} | ${x.trIS.toLocaleString('en-US')} |\n`;
 }
 md += '\n**Pooled combos on the original exit (≥500 IS trades):** V2 `trend_ema200_m15 + trend_ema50_h1` -192.5R IS / -80.1R OOS (557 IS trades); V4 `ny_open_only + divergence` -210.0R / -61.0R (676 IS trades); V4 `divergence + macd_hist` -222.6R / -136.2R (542 IS trades). None positive in aggregate.\n\n';
@@ -149,7 +152,8 @@ md += '## 6. Net-positive in BOTH in-sample and holdout\n\n';
 md += `Of ${rowsN.toLocaleString('en-US')} full backtest rows, ${all.filter((r) => r.is_net_pct > 0).length} are positive IS, ${all.filter((r) => r.holdout_net_pct > 0).length} positive in holdout, ${both.length} positive in both. With minimum sample rule (≥50 IS and ≥25 holdout trades), **${robust.length}** remain:\n\n`;
 md += '| Symbol | Case | Source | IS % | Holdout % | Trades IS/OOS | Total | Win % | PF | Max DD % | +Months / -Months |\n|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n';
 for (const r of robust) {
-  const name = r.source === 'filter' ? `${r.base} | ${r.filter_id}` : r.source === 'R:R grid' ? r.case_id : `${r.base} | ${r.filter_ids} | ${r.rr_case}`;
+  const rawName = r.source === 'filter' ? `${r.base} | ${r.filter_id}` : r.source === 'R:R grid' ? r.case_id : `${r.base} | ${r.filter_ids} | ${r.rr_case}`;
+  const name = rawName.replaceAll('|', ' / ');
   md += `| ${r.symbol} | \`${name}\` | ${r.source} | ${pct(r.is_net_pct)} | ${pct(r.holdout_net_pct)} | ${r.trades_is}/${r.trades_oos} | ${r.trades} | ${n(r.win_rate_pct, 1)} | ${pf(r.profit_factor)} | ${n(r.max_dd_pct, 1)} | ${r.positive_months} / ${r.negative_months} |\n`;
 }
 md += `\n- DJIUSD V2 \`fixed_3R / close\` (1:1, 1:2, 1:3) is the only unfiltered case with a large sample (518 trades). Win rate ~33%, so profit comes from a few large winners; max DD 53–74%.\n`;
@@ -165,6 +169,7 @@ md += '| A — plain fib | 6 | V1–V6 with original exits (simple for V1–V3, 
 md += '| B — best filtered fib | 8 | V2/V4 × {no filter, `trend_ema200_m15+trend_ema50_h1`, `ny_open_only+divergence`, `divergence+macd_hist`} on original exits |\n';
 md += '| C — best R:R variant | 84 | V2/V4 × 7 exits × close/hard × 1:1/1:2/1:3 |\n\n';
 md += '**Pool summary (average across 11 symbols, additive 1% accounting):**\n\n| Pool | Roll IS % | Roll holdout % | Roll net % | Fallback net % | Static IS-best net % | Static holdout % | Refit gain holdout (pp) | Refit gain vs fallback net (pp) | +Both | Avg switches | Avg DD % |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n';
+const noPipe = (s) => String(s).replaceAll('|', ' / ');
 for (const [key, name] of [['A_plain_fib', 'A plain fib'], ['B_best_filtered_fib', 'B best filtered fib'], ['C_best_rr', 'C best R:R']]) {
   const a = weekly.filter((r) => r.pool === key);
   md += `| ${name} | ${n(avg(a, 'is_pct'), 1)} | ${n(avg(a, 'holdout_pct'), 1)} | ${n(avg(a, 'net_pct'), 1)} | ${n(avg(a, 'fallback_net_pct'), 1)} | ${n(avg(a, 'static_net_pct'), 1)} | ${n(avg(a, 'static_holdout_pct'), 1)} | ${n(avg(a, 'refit_gain_holdout_pct'), 1)} | ${n(avg(a, 'net_pct') - avg(a, 'fallback_net_pct'), 1)} | ${a.filter((r) => r.is_pct > 0 && r.holdout_pct > 0).length}/11 | ${n(avg(a, 'switches'), 1)} | ${n(avg(a, 'max_dd_pct'), 1)} |\n`;
@@ -185,13 +190,13 @@ md += '### Weekly refit — per symbol and pool\n\n';
 for (const [key, name] of [['A_plain_fib', 'A — plain fib'], ['B_best_filtered_fib', 'B — best filtered fib'], ['C_best_rr', 'C — best R:R variant']]) {
   md += `#### Pool ${name}\n\n| Symbol | Roll IS % | Roll OOS % | Roll net % | Trades | Win % | PF | DD % | +M / -M | +W / -W | Switches | Modal (share) | Static best (OOS %) | Fallback net % | Refit gain OOS (pp) |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|\n`;
   for (const r of weekly.filter((x) => x.pool === key)) {
-    md += `| ${r.symbol} | ${n(r.is_pct, 1)} | ${n(r.holdout_pct, 1)} | ${n(r.net_pct, 1)} | ${r.trades} | ${n(r.win_rate_pct, 1)} | ${pf(r.profit_factor)} | ${n(r.max_dd_pct, 1)} | ${r.positive_months}/${r.negative_months} | ${r.positive_weeks}/${r.negative_weeks} | ${r.switches} | \`${r.modal_candidate}\` (${n(r.modal_share_pct, 0)}%) | \`${r.static_best}\` (${n(r.static_holdout_pct, 1)}%) | ${n(r.fallback_net_pct, 1)} | ${n(r.refit_gain_holdout_pct, 1)} |\n`;
+    md += `| ${r.symbol} | ${n(r.is_pct, 1)} | ${n(r.holdout_pct, 1)} | ${n(r.net_pct, 1)} | ${r.trades} | ${n(r.win_rate_pct, 1)} | ${pf(r.profit_factor)} | ${n(r.max_dd_pct, 1)} | ${r.positive_months}/${r.negative_months} | ${r.positive_weeks}/${r.negative_weeks} | ${r.switches} | \`${noPipe(r.modal_candidate)}\` (${n(r.modal_share_pct, 0)}%) | \`${noPipe(r.static_best)}\` (${n(r.static_holdout_pct, 1)}%) | ${n(r.fallback_net_pct, 1)} | ${n(r.refit_gain_holdout_pct, 1)} |\n`;
   }
   md += '\n';
 }
 md += '**Positive in both periods under weekly refit:**\n\n| Symbol | Pool | Rolling IS % | Rolling OOS % | Net % | Trades | Win % | PF | DD % | +Months / -Months | +Weeks / -Weeks | Switches | Modal (share) |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n';
 for (const r of weekly.filter((x) => x.is_pct > 0 && x.holdout_pct > 0)) {
-  md += `| ${r.symbol} | ${r.pool} | ${n(r.is_pct, 1)} | ${n(r.holdout_pct, 1)} | ${n(r.net_pct, 1)} | ${r.trades} | ${n(r.win_rate_pct, 1)} | ${pf(r.profit_factor)} | ${n(r.max_dd_pct, 1)} | ${r.positive_months}/${r.negative_months} (${r.flat_months} flat) | ${r.positive_weeks}/${r.negative_weeks} | ${r.switches} | \`${r.modal_candidate}\` (${n(r.modal_share_pct, 0)}%) |\n`;
+  md += `| ${r.symbol} | ${r.pool} | ${n(r.is_pct, 1)} | ${n(r.holdout_pct, 1)} | ${n(r.net_pct, 1)} | ${r.trades} | ${n(r.win_rate_pct, 1)} | ${pf(r.profit_factor)} | ${n(r.max_dd_pct, 1)} | ${r.positive_months}/${r.negative_months} (${r.flat_months} flat) | ${r.positive_weeks}/${r.negative_weeks} | ${r.switches} | \`${noPipe(r.modal_candidate)}\` (${n(r.modal_share_pct, 0)}%) |\n`;
 }
 md += '\nOnly NDXUSD (Pool C) is positive in both periods. Static IS-best gives two both-positive cases: DJIUSD Pool C `V2|fixed_3R|close|1:3` (IS +163.9%, OOS +59.8%, net +223.7%) and LTCUSD Pool B `V2|ny_open_only+divergence` (IS +5.0%, OOS +2.3%). Static uses the whole IS to pick the candidate, so it is selection-biased; it also shows the gain comes from the choice, not from rolling refits.\n\n';
 
