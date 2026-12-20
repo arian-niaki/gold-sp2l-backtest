@@ -1,0 +1,114 @@
+{
+  "configs": {
+    "1m p9 m6.0 trail": {
+      "baseline": {
+        "is_pct": -95.0001,
+        "oos_pct": 0.0,
+        "is_sum_r": -235.7444,
+        "oos_sum_r": 0.0,
+        "trades_is": 6586,
+        "trades_oos": 0
+      },
+      "n_dom": 21,
+      "n_session": 13,
+      "n_combo": 273,
+      "best_combo": {
+        "name": "ethd_below_ema20+ny_open_1330_17",
+        "is_pct": -83.02,
+        "oos_pct": -53.3496,
+        "is_sum_r": -154.6243,
+        "oos_sum_r": -70.3999,
+        "trades_is": 1758,
+        "trades_oos": 690
+      }
+    },
+    "5m p20 m4.5 fixed_3R": {
+      "baseline": {
+        "is_pct": 74.6892,
+        "oos_pct": -32.8992,
+        "is_sum_r": 82.2833,
+        "oos_sum_r": -32.5231,
+        "trades_is": 1591,
+        "trades_oos": 576
+      },
+      "n_dom": 21,
+      "n_session": 13,
+      "n_combo": 273,
+      "best_combo": {
+        "name": "btcd_fall_7d+skip_wed",
+        "is_pct": 21.3152,
+        "oos_pct": -7.8518,
+        "is_sum_r": 39.6291,
+        "oos_sum_r": 1.3939,
+        "trades_is": 1354,
+        "trades_oos": 601
+      }
+    },
+    "15m p12 m5.0 trail": {
+      "baseline": {
+        "is_pct": 175.976,
+        "oos_pct": -13.624,
+        "is_sum_r": 120.0784,
+        "oos_sum_r": -5.4379,
+        "trades_is": 1379,
+        "trades_oos": 628
+      },
+      "n_dom": 21,
+      "n_session": 13,
+      "n_combo": 273,
+      "best_combo": {
+        "name": "ethd_below_ema50+skip_asia",
+        "is_pct": 200.3272,
+        "oos_pct": -23.2987,
+        "is_sum_r": 118.6734,
+        "oos_sum_r": -24.0586,
+        "trades_is": 574,
+        "trades_oos": 242
+      }
+    },
+    "60m p13 m4.0 trail": {
+      "baseline": {
+        "is_pct": 126.3988,
+        "oos_pct": 48.2219,
+        "is_sum_r": 97.798,
+        "oos_sum_r": 44.7523,
+        "trades_is": 485,
+        "trades_oos": 207
+      },
+      "n_dom": 21,
+      "n_session": 13,
+      "n_combo": 273,
+      "best_combo": {
+        "name": "btcd_above_ema50+skip_day_open_close",
+        "is_pct": 119.8784,
+        "oos_pct": 12.287,
+        "is_sum_r": 92.0698,
+        "oos_sum_r": 14.5388,
+        "trades_is": 236,
+        "trades_oos": 106
+      }
+    },
+    "60m p18 m3.0 fixed_3R_be1R": {
+      "baseline": {
+        "is_pct": 79.7103,
+        "oos_pct": 3.1246,
+        "is_sum_r": 63.0382,
+        "oos_sum_r": 5.7234,
+        "trades_is": 434,
+        "trades_oos": 177
+      },
+      "n_dom": 21,
+      "n_session": 13,
+      "n_combo": 273,
+      "best_combo": {
+        "name": "btcd_fall_3d+skip_fri",
+        "is_pct": 65.0601,
+        "oos_pct": 4.1295,
+        "is_sum_r": 53.4259,
+        "oos_sum_r": 5.3565,
+        "trades_is": 265,
+        "trades_oos": 113
+      }
+    }
+  }
+}

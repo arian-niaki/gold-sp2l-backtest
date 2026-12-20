@@ -1,0 +1,64 @@
+{
+  "configs": {
+    "DAXEUR 15m": {
+      "baseline": {
+        "is_pct": 131.33636728754414,
+        "oos_pct": 38.5101385303688,
+        "trades_is": 1078,
+        "trades_oos": 494,
+        "is_sum_r": 96.70239251034938,
+        "oos_sum_r": 38.34041053076057,
+        "win_rate": 21.43765903307888,
+        "profit_factor": 1.1177470334367763,
+        "max_dd_pct": 35.912102610849914
+      },
+      "n_dxy": 17,
+      "n_session": 11,
+      "n_combo": 187,
+      "best_combo_is_sum_r": {
+        "name": "dxy_below_ema20+skip_asia_before07",
+        "is_sum_r": 106.1460517292059,
+        "oos_sum_r": 38.11521219628572,
+        "is_pct": 168.08870690553385,
+        "oos_pct": 41.19592375505545,
+        "trades_is": 588,
+        "trades_oos": 265
+      }
+    },
+    "DAXEUR 60m": {
+      "baseline": {
+        "is_pct": 80.87840982358783,
+        "oos_pct": 29.083241491896516,
+        "trades_is": 920,
+        "trades_oos": 418,
+        "is_sum_r": 75.41173174813916,
+        "oos_sum_r": 31.12394535659431,
+        "win_rate": 28.774289985052313,
+        "profit_factor": 1.074422445079487,
+        "max_dd_pct": 45.519134449200195
+      },
+      "n_dxy": 17,
+      "n_session": 11,
+      "n_combo": 187,
+      "best_combo_is_sum_r": {
+        "name": "dxy_mom_1h+skip_fri",
+        "is_sum_r": 90.11642965382575,
+        "oos_sum_r": -2.0856455918926877,
+        "is_pct": 119.96684379352378,
+        "oos_pct": -3.685018526209649,
+        "trades_is": 547,
+        "trades_oos": 250
+      }
+    }
+  },
+  "corr_full": {
+    "15m": {
+      "corr": -0.0982666175451374,
+      "n": 144686
+    },
+    "60m": {
+      "corr": -0.10780993490307851,
+      "n": 36176
+    }
+  }
+}

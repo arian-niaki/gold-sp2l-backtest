@@ -111,3 +111,22 @@ npm run backtest      # writes results/summary.csv, monthly_returns.csv, summary
 - The strategy wins most trades but has a negative payoff skew. The stop is executed at the **candle close** beyond -0.87, so overshoot makes average losses much larger than 1R. Win rates of 70-83% are not enough for this payoff, and costs make the loss larger. Gross P/L before spread, commission and swap is negative for every variant.
 - When entry 2 and a target are both inside the same candle, the backtest assumes entry 2 fills and the target does not hit in that candle. This is a conservative path rule because 5-minute OHLC data does not give the intrabar sequence.
 - The brief does not specify exact swing detection. The test uses 12-bar fractal pivots (1 hour each side), alternating swings, and a minimum swing size of 2 x ATR(14). A sensitivity check in the report shows negative results for 12/24/48/96-bar lookbacks on XAUUSD V1.
+
+## Fourth stage: follow-up on the ATR scalp results (stage 2)
+
+Full report: **[results/REPORT_SCALP2.md](results/REPORT_SCALP2.md)**. Same engine, data, costs and IS/holdout split as stage 1.
+
+- **Full statistics** for the four named configs: DAXEUR 15m p20 x 3.5 `fixed_3R_be1R` (IS +131.3%, holdout +38.5%, 1,572 trades, WR 21.4%, PF 1.12, max daily DD 6.0%, max total DD 35.9%, 34 consecutive losses, 38/60 positive months), ETHUSD 60m p13 x 4 `trail` (+126.4% / +48.2%, 692 trades, WR 35.4%, PF 1.34, daily DD 9.9%, total DD 23.0%, 12 losses in a row, 37/60), DAXEUR 60m p10 x 1.5 `fixed_3R` (+80.9% / +29.1%, 45.5% DD, 23-loss streak, 35/60), NDXUSD 15m p20 x 6 `trail` (+63.6% / +49.4%, 53.4% DD, 14-loss streak, 31/60).
+- **DXY on DAXEUR:** 17 DXY filters and 11 session filters alone plus all 187 pairs per config. DXY data: HistData.com UDX/USD 1-minute bid 2021-2025 (`data/extra/dxy_m1.csv`). The DAXEUR-DXY return correlation is only -0.10 (15m) / -0.11 (60m). No DXY filter improves IS sum R on either config. On 15m `skip_asia_before07` raises IS +131.3% -> +188.9% and holdout +38.5% -> +75.3%; on 60m `london_07_16` is the only single filter that raises IS (holdout about equal).
+- **Dominance on ETHUSD:** ETH.D and BTC.D daily 00:00 UTC snapshots from the public CoinMarketCap web endpoint (`data/dominance_daily.csv`). 21 dominance filters x 13 session/day filters x all 273 pairs, on the best config of each ETHUSD timeframe plus the second 60m config. No dominance filter improves IS on any timeframe. Weekend trades are allowed in the baseline; `skip_weekend` lowers IS sum R on 60m, 15m and 5m. On 60m `skip_tue` raises IS but lowers holdout; on 15m `skip_fri` raises IS sum R and holdout stays slightly negative.
+- **Volume Profile (range-based proxy from 1m bars, 48 bins, 70% value area):** 9 variants x 3 windows (UTC session, rolling 24h, rolling 96 bars) + 4 combos per window on 33 best configs (11 symbols x 5m/15m/60m). Every variant and combo lowers pooled IS sum R vs baseline (1,086.5R). On the 8 both-positive stage-1 configs only DJIUSD 60m `fixed_3R` improves both IS and holdout sum R (`r24/dist_poc_ge1`: 34.2 -> 41.1R IS, 9.4 -> 12.6R holdout, 139/44 trades). The `target_vaval` exit on DSHUSD 5m shows extreme compounding from position sizing at 1:10 leverage and loses ~98% in holdout: an artifact, not an edge.
+- **Alternatives:** 3,296 full backtest runs in stage 2 (3,252 new filter/exit alternatives + 44 baselines/stat reruns); 61,332 with stage 1.
+
+```bash
+npm run scalp2:data     # download DXY 1m (HistData) and dominance (CoinMarketCap)
+npm run scalp2:stats    # part 1 -> results/scalp2_stats.csv/.json
+npm run scalp2:dax      # part 2 -> results/scalp2_dax.csv + summary
+npm run scalp2:eth      # part 3 -> results/scalp2_eth.csv + summary
+npm run scalp2:vp       # part 4 -> results/scalp2_vp.csv + summary (~7 min)
+npm run scalp2:report   # results/REPORT_SCALP2.md
+```

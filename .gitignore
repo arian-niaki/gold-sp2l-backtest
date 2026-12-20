@@ -21,3 +21,8 @@ results/scalp_filter_combos.csv
 results/download_1m.log
 __pycache__/
 *.pyc
+data/extra/
+data/dominance_daily.csv
+results/scalp2_dax.csv
+results/scalp2_eth.csv
+results/scalp2_vp.csv
