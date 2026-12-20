@@ -130,3 +130,17 @@ npm run scalp2:eth      # part 3 -> results/scalp2_eth.csv + summary
 npm run scalp2:vp       # part 4 -> results/scalp2_vp.csv + summary (~7 min)
 npm run scalp2:report   # results/REPORT_SCALP2.md
 ```
+
+## Fifth stage: BTB / SP2L ("Break-To-Breakout", stage 3)
+
+Full report: **[results/REPORT_BTB.md](results/REPORT_BTB.md)**. Same 1-minute Dukascopy bid data, costs and IS/holdout split (IS to 2024-06-30, holdout 2024-07-01..2025-12-31) on 11 symbols x 1m/5m/15m. Clean Python engine `python/btb_engine.py` (rules in its docstring and in the report); Pine v6 reference: `pine/BTB_SP2L.pine`.
+
+- **Rules:** fractal swing high/low (S bars each side); strong spike bar (range >= spike_atr x ATR14, close beyond the level and the previous close) breaks the nearest confirmed swing high/low; retest of the broken level within a window (cancelled by a close beyond the level by invalid_atr x ATR14); trigger = first bar after the pullback low/high that breaks the previous candle high/low; entry at trigger close; stop behind the first-leg origin and pullback extreme minus a buffer; targets 1R, 3R, momentum 1R/3R or half at 1R + break-even then 3R. Momentum strong = ADX14 >= 25 with DI aligned, or leg >= 2 ATR with pullback <= 50% of the leg, or either.
+- **Filters:** HTF trend (strict swing structure or EMA50; 1h on 1m, 4h on 5m/15m), first-leg origin near a prior swing extreme or previous day extreme within 1.0 or 0.5 ATR, clear path (no prior swing extreme between entry and the 1R target), and sessions (London, NY open, skip Asia, skip Friday, skip Monday).
+- **Grid:** 3 structures x 8 targets x 3 HTF options x 3 origin options x 2 path options x 6 session options = 2,592 per symbol/timeframe; 85,536 backtests in total (146,868 with stages 1-2). Weekly auto-optimization: 864 candidates per symbol/timeframe, best on trailing 26 weeks traded in the next week (no look-ahead).
+- **Key results:** the raw BTB setup loses after costs: fixed-1R baseline pooled IS sum R -6,672R and holdout -303R; 1/33 configs positive in IS. Filters cut the loss (best single setting `strict / near0.5 / clear`: IS -3,152R) but nothing is positive pooled. NY open is the strongest session filter (IS -885R vs -3,223R for all sessions with IS-best target). 4,296 of 85,536 grid configs are positive in both periods with >= 100 trades (about 5%, near chance); NDXUSD 5m/15m, SPXUSD 1m/5m and DAXEUR 15m carry the best clusters, e.g. NDXUSD 5m `B_tight mom_adx clear skip_fri` IS +15.8%, holdout +155.9%, 1,073 trades. Weekly refit: pooled IS -676R, holdout -761R; 1/33 both-positive. Verdict: no robust edge across the 11 symbols; the few both-positive cells are hypotheses only.
+
+```bash
+npm run btb:run      # full grid + weekly refit (~6 min) -> results/btb_grid.csv, btb_weekly.csv
+npm run btb:report   # results/REPORT_BTB.md
+```
