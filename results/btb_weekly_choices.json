@@ -1,0 +1,34 @@
+{
+  "target": {
+    "mom_either": 1559,
+    "fixed_3R": 3006,
+    "mom_adx": 1490,
+    "mom_leg": 1322,
+    "half_mom_leg": 212,
+    "fixed_1R": 505,
+    "half_mom_adx": 174,
+    "half_fixed3R": 213
+  },
+  "htf": {
+    "none": 4117,
+    "ema": 2250,
+    "strict": 2114
+  },
+  "origin": {
+    "none": 3131,
+    "near1.0": 2262,
+    "near0.5": 3088
+  },
+  "path": {
+    "none": 5378,
+    "clear": 3103
+  },
+  "session": {
+    "skip_fri": 1343,
+    "ny_open": 2310,
+    "london": 1835,
+    "skip_mon": 1171,
+    "all": 806,
+    "skip_asia": 1016
+  }
+}

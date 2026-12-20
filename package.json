@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Fibo Retracement 5m backtest and AS Trade Indicator Scalp1 ATR trailing-stop backtest (1m/5m/15m/60m, R:R exits, filters, tuning, weekly refit) on 11 symbols with real costs; stage 2: full stats, DXY on DAXEUR, ETH/BTC dominance, Volume Profile",
+  "description": "Fibo Retracement 5m backtest and AS Trade Indicator Scalp1 ATR trailing-stop backtest (1m/5m/15m/60m, R:R exits, filters, tuning, weekly refit) on 11 symbols with real costs; stage 2: full stats, DXY on DAXEUR, ETH/BTC dominance, Volume Profile; stage 3: BTB/SP2L breakout-retest strategy",
   "scripts": {
     "download": "bash scripts/download_data.sh",
     "backtest": "node scripts/run_backtest.mjs",
@@ -27,7 +27,10 @@
     "scalp2:eth": "python3 python/scalp2_eth.py",
     "scalp2:vp": "python3 python/scalp2_vp.py",
     "scalp2:report": "python3 python/make_report_scalp2.py",
-    "scalp2:all": "python3 python/fetch_extra_data.py && python3 python/scalp2_stats.py && python3 python/scalp2_dax.py && python3 python/scalp2_eth.py && python3 python/scalp2_vp.py && python3 python/make_report_scalp2.py"
+    "scalp2:all": "python3 python/fetch_extra_data.py && python3 python/scalp2_stats.py && python3 python/scalp2_dax.py && python3 python/scalp2_eth.py && python3 python/scalp2_vp.py && python3 python/make_report_scalp2.py",
+    "btb:run": "python3 python/run_btb.py",
+    "btb:report": "python3 python/make_report_btb.py",
+    "btb:all": "python3 python/run_btb.py && python3 python/make_report_btb.py"
   },
   "dependencies": {
     "dukascopy-node": "^1.52.0"

@@ -26,3 +26,5 @@ data/dominance_daily.csv
 results/scalp2_dax.csv
 results/scalp2_eth.csv
 results/scalp2_vp.csv
+results/btb_grid.csv
+results/btb_run.log
