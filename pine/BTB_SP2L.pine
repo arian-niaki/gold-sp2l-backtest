@@ -1,0 +1,402 @@
+//@version=6
+// BTB / SP2L — "Break-To-Breakout" / "بک تو بریک" SP2L setup
+// Reference Pine implementation of python/btb_engine.py (the Python engine is the
+// backtest source of truth and handles bid/ask spread, commission, swap and
+// the exact fill rules; this script gives the same rules for TradingView).
+//
+// Rules (long; short is the mirror):
+//  1. Swing level: fractal swing high/low (swingLen bars each side, confirmed
+//     swingLen bars later).
+//  2. Break: a spike bar (range >= spikeATR*ATR14, close beyond the level and
+//     beyond the previous close, close in the break direction) breaks the most
+//     recent confirmed swing high above the previous close.
+//  3. Retest: within retestWindow bars price trades back to the broken level
+//     (low <= level + retestTol*ATR for long); setup is cancelled when a bar
+//     closes invalidATR*ATR beyond the level on the wrong side.
+//  4. Trigger: first bar after the retest touch that breaks the previous
+//     candle high (long: high > high[1], no new pullback low). Entry at close.
+//  5. Stop: behind the first-leg origin (lowest low of the last legLookback
+//     bars at the break) and the pullback extreme, minus stopBuf*ATR.
+//  6. Target: fixed 1R / fixed 3R / momentum 1R-or-3R / half at 1R then BE,
+//     remainder at 3R. Strong momentum = ADX(14)>=25 and DI aligned, or leg
+//     size >= 2 ATR with a shallow pullback (<= 50% of the leg), or either.
+//  7. Filters: HTF trend (strict swing structure or EMA50), first-leg origin
+//     near a prior swing extreme / previous day extreme, clear path (no prior
+//     swing extreme between entry and the 1R target), sessions / days.
+strategy("BTB / SP2L — Break-To-Breakout", overlay=true, process_orders_on_close=true,
+     initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.percent, commission_value=0.0,
+     calc_on_every_tick=false, pyramiding=0)
+
+// ---------------------------------------------------------------- inputs ---
+gS = "Setup (BTB / SP2L)"
+swingLen    = input.int(5, "Swing lookback (bars each side)", minval=1, maxval=20, group=gS)
+spikeATR    = input.float(1.0, "Spike bar range >= x ATR(14)", minval=0.25, maxval=5.0, step=0.05, group=gS)
+retestWin   = input.int(24, "Retest window (bars after break)", minval=2, maxval=100, group=gS)
+retestTol   = input.float(0.25, "Retest tolerance (x ATR)", minval=0.0, maxval=2.0, step=0.05, group=gS)
+invalidATR  = input.float(0.5, "Cancel close beyond level (x ATR)", minval=0.1, maxval=3.0, step=0.05, group=gS)
+legLook    = input.int(12, "First-leg lookback (bars)", minval=2, maxval=60, group=gS)
+stopBuf    = input.float(0.10, "Stop buffer beyond extreme (x ATR)", minval=0.0, maxval=2.0, step=0.05, group=gS)
+
+gT = "Targets and momentum"
+tgtMode    = input.string("Momentum 1R/3R", "Target mode", options=["Fixed 1R", "Fixed 3R", "Momentum 1R/3R", "Half 1R then BE, rest 3R"], group=gT)
+momMode    = input.string("Either", "Strong momentum definition", options=["ADX>=25 and DI aligned", "Leg >= 2 ATR and shallow pullback", "Either"], group=gT)
+riskPct    = input.float(1.0, "Risk per trade (% equity)", minval=0.1, maxval=10.0, group=gT)
+
+gF = "Filters"
+htfMode    = input.string("Off", "Higher-timeframe trend", options=["Off", "Strict swing trend", "EMA50 trend"], group=gF)
+htfTF      = input.timeframe("240", "Higher timeframe (use 60 on 1m charts, 240 on 5m/15m)", group=gF)
+originMode = input.string("Off", "First-leg origin filter", options=["Off", "Near swing/day extreme (1.0 ATR)", "Near swing/day extreme (0.5 ATR)"], group=gF)
+clearPath  = input.bool(false, "Clear path: no prior swing extreme between entry and 1R target", group=gF)
+
+gSess = "Sessions (UTC)"
+sessMode   = input.string("All", "Session filter", options=["All", "London 07:00-16:00", "NY open 13:30-17:00", "Skip Asia (no 00:00-07:00)"], group=gSess)
+skipMon    = input.bool(false, "Skip Monday", group=gSess)
+skipFri    = input.bool(false, "Skip Friday", group=gSess)
+
+// -------------------------------------------------------------- indicators ---
+atr14 = ta.atr(14)
+[diP, diM, adx14] = ta.dmi(14, 14)
+[htfClose, htfEma] = request.security(syminfo.tickerid, htfTF, [close, ta.ema(close, 50)], barmerge.gaps_off, barmerge.lookahead_off)
+
+f_strict() =>
+    ph = ta.pivothigh(2, 2)
+    pl = ta.pivotlow(2, 2)
+    var float sh1 = na
+    var float sh2 = na
+    var float sl1 = na
+    var float sl2 = na
+    if not na(ph)
+        sh2 := sh1
+        sh1 := ph
+    if not na(pl)
+        sl2 := sl1
+        sl1 := pl
+    dir = 0
+    if not na(sh1) and not na(sh2) and not na(sl1) and not na(sl2)
+        if sh1 > sh2 and sl1 > sl2
+            dir := 1
+        else if sh1 < sh2 and sl1 < sl2
+            dir := -1
+    dir
+
+htfStrict = request.security(syminfo.tickerid, htfTF, f_strict(), barmerge.gaps_off, barmerge.lookahead_off)
+htfEmaDir = htfClose > htfEma ? 1 : htfClose < htfEma ? -1 : 0
+htfDir    = htfMode == "Strict swing trend" ? htfStrict : htfMode == "EMA50 trend" ? htfEmaDir : 0
+
+prevDayLow  = request.security(syminfo.tickerid, "D", low, barmerge.gaps_off, barmerge.lookahead_off)
+prevDayHigh = request.security(syminfo.tickerid, "D", high, barmerge.gaps_off, barmerge.lookahead_off)
+
+// ------------------------------------------------------------- swing memory ---
+MAXMEM = 512
+var float[] shPx  = array.new_float(0)
+var int[]   shBar = array.new_int(0)
+var float[] slPx  = array.new_float(0)
+var int[]   slBar = array.new_int(0)
+
+ph = ta.pivothigh(swingLen, swingLen)
+pl = ta.pivotlow(swingLen, swingLen)
+if not na(ph)
+    array.push(shPx, ph)
+    array.push(shBar, bar_index - swingLen)
+    if array.size(shPx) > MAXMEM
+        array.shift(shPx)
+        array.shift(shBar)
+if not na(pl)
+    array.push(slPx, pl)
+    array.push(slBar, bar_index - swingLen)
+    if array.size(slPx) > MAXMEM
+        array.shift(slPx)
+        array.shift(slBar)
+
+// ------------------------------------------------------------ pending state ---
+var int   pLongOn = 0
+var int   pLongB = 0
+var float pLongLvl = na
+var float pLongO = na
+var float pLongLeg = 0.0
+var float pLongHB = na
+var int   pLongTouch = 0
+var float pLongP = na
+var bool  pLongO10 = false
+var bool  pLongO05 = false
+var float pLongAtr = na
+
+var int   pShortOn = 0
+var int   pShortB = 0
+var float pShortLvl = na
+var float pShortO = na
+var float pShortLeg = 0.0
+var float pShortLB = na
+var int   pShortTouch = 0
+var float pShortP = na
+var bool  pShortO10 = false
+var bool  pShortO05 = false
+var float pShortAtr = na
+
+strongAdxLong  = adx14 >= 25.0 and diP > diM
+strongAdxShort = adx14 >= 25.0 and diM > diP
+
+longEntry  = false
+shortEntry = false
+var float sigEntry = na
+var float sigStop = na
+var float sigRisk = na
+var bool  sigStrong = false
+
+// ---- update pending long / short on the current completed bar ----
+if pLongOn == 1
+    if bar_index - pLongB > retestWin
+        pLongOn := 0
+    else if close < pLongLvl - invalidATR * atr14
+        pLongOn := 0
+    else
+        if pLongTouch == 0
+            if low <= pLongLvl + retestTol * atr14
+                pLongTouch := 1
+                pLongP := low
+        else
+            if low < pLongP
+                pLongP := low
+            else if high > high[1]
+                entry = close
+                sl = math.min(pLongO, pLongP) - stopBuf * atr14
+                risk = entry - sl
+                if risk > 0
+                    sAdx = adx14 >= 25.0 and diP > diM
+                    sLeg = pLongLeg >= 2.0 * pLongAtr and (pLongHB - pLongP) <= 0.5 * pLongLeg
+                    sOK = momMode == "ADX>=25 and DI aligned" ? sAdx : momMode == "Leg >= 2 ATR and shallow pullback" ? sLeg : (sAdx or sLeg)
+                    htfOK = htfMode == "Off" or htfDir == 1
+                    orgOK = true
+                    if originMode != "Off"
+                        orgOK := false
+                        if not na(prevDayLow) and math.abs(pLongO - prevDayLow) <= (originMode == "Near swing/day extreme (1.0 ATR)" ? 1.0 : 0.5) * atr14
+                            orgOK := true
+                        if array.size(slPx) > 0
+                            for i = array.size(slPx) - 1 to 0
+                                if bar_index - array.get(slBar, i) > 120
+                                    break
+                                if math.abs(pLongO - array.get(slPx, i)) <= (originMode == "Near swing/day extreme (1.0 ATR)" ? 1.0 : 0.5) * atr14
+                                    orgOK := true
+                    pathOK = true
+                    if clearPath
+                        tgt1 = entry + risk
+                        if array.size(shPx) > 0
+                            for i = array.size(shPx) - 1 to 0
+                                if bar_index - array.get(shBar, i) > 200
+                                    break
+                                lvl = array.get(shPx, i)
+                                if lvl > entry and lvl <= tgt1
+                                    pathOK := false
+                    if htfOK and orgOK and pathOK
+                        longEntry := true
+                        sigEntry := entry
+                        sigStop := sl
+                        sigRisk := risk
+                        sigStrong := sOK
+                pLongOn := 0
+
+if pShortOn == 1
+    if bar_index - pShortB > retestWin
+        pShortOn := 0
+    else if close > pShortLvl + invalidATR * atr14
+        pShortOn := 0
+    else
+        if pShortTouch == 0
+            if high >= pShortLvl - retestTol * atr14
+                pShortTouch := 1
+                pShortP := high
+        else
+            if high > pShortP
+                pShortP := high
+            else if low < low[1]
+                entry = close
+                sl = math.max(pShortO, pShortP) + stopBuf * atr14
+                risk = sl - entry
+                if risk > 0
+                    sAdx = adx14 >= 25.0 and diM > diP
+                    sLeg = pShortLeg >= 2.0 * pShortAtr and (pShortP - pShortLB) <= 0.5 * pShortLeg
+                    sOK = momMode == "ADX>=25 and DI aligned" ? sAdx : momMode == "Leg >= 2 ATR and shallow pullback" ? sLeg : (sAdx or sLeg)
+                    htfOK = htfMode == "Off" or htfDir == -1
+                    orgOK = true
+                    if originMode != "Off"
+                        orgOK := false
+                        if not na(prevDayHigh) and math.abs(pShortO - prevDayHigh) <= (originMode == "Near swing/day extreme (1.0 ATR)" ? 1.0 : 0.5) * atr14
+                            orgOK := true
+                        if array.size(shPx) > 0
+                            for i = array.size(shPx) - 1 to 0
+                                if bar_index - array.get(shBar, i) > 120
+                                    break
+                                if math.abs(pShortO - array.get(shPx, i)) <= (originMode == "Near swing/day extreme (1.0 ATR)" ? 1.0 : 0.5) * atr14
+                                    orgOK := true
+                    pathOK = true
+                    if clearPath
+                        tgt1 = entry - risk
+                        if array.size(slPx) > 0
+                            for i = array.size(slPx) - 1 to 0
+                                if bar_index - array.get(slBar, i) > 200
+                                    break
+                                lvl = array.get(slPx, i)
+                                if lvl < entry and lvl >= tgt1
+                                    pathOK := false
+                    if htfOK and orgOK and pathOK
+                        shortEntry := true
+                        sigEntry := entry
+                        sigStop := sl
+                        sigRisk := risk
+                        sigStrong := sOK
+                pShortOn := 0
+
+// ---- new breaks on the current bar (replace older unfinished setup) ----
+spikeBar = (high - low) >= spikeATR * atr14
+if spikeBar and close > open and close > close[1]
+    lvl = na
+    if array.size(shPx) > 0
+        for i = array.size(shPx) - 1 to 0
+            if array.get(shPx, i) > close[1]
+                lvl := array.get(shPx, i)
+                break
+    if not na(lvl) and close > lvl
+        oLow = ta.lowest(low, legLook + 1)
+        o10 = false
+        o05 = false
+        if not na(prevDayLow)
+            if math.abs(oLow - prevDayLow) <= 1.0 * atr14
+                o10 := true
+            if math.abs(oLow - prevDayLow) <= 0.5 * atr14
+                o05 := true
+        if array.size(slPx) > 0
+            for i = array.size(slPx) - 1 to 0
+                if bar_index - array.get(slBar, i) > 120
+                    break
+                if math.abs(oLow - array.get(slPx, i)) <= 1.0 * atr14
+                    o10 := true
+                if math.abs(oLow - array.get(slPx, i)) <= 0.5 * atr14
+                    o05 := true
+        pLongOn := 1
+        pLongB := bar_index
+        pLongLvl := lvl
+        pLongO := oLow
+        pLongLeg := close - oLow
+        pLongHB := high
+        pLongTouch := 0
+        pLongP := na
+        pLongO10 := o10
+        pLongO05 := o05
+        pLongAtr := atr14
+
+if spikeBar and close < open and close < close[1]
+    lvl = na
+    if array.size(slPx) > 0
+        for i = array.size(slPx) - 1 to 0
+            if array.get(slPx, i) < close[1]
+                lvl := array.get(slPx, i)
+                break
+    if not na(lvl) and close < lvl
+        oHigh = ta.highest(high, legLook + 1)
+        o10 = false
+        o05 = false
+        if not na(prevDayHigh)
+            if math.abs(oHigh - prevDayHigh) <= 1.0 * atr14
+                o10 := true
+            if math.abs(oHigh - prevDayHigh) <= 0.5 * atr14
+                o05 := true
+        if array.size(shPx) > 0
+            for i = array.size(shPx) - 1 to 0
+                if bar_index - array.get(shBar, i) > 120
+                    break
+                if math.abs(oHigh - array.get(shPx, i)) <= 1.0 * atr14
+                    o10 := true
+                if math.abs(oHigh - array.get(shPx, i)) <= 0.5 * atr14
+                    o05 := true
+        pShortOn := 1
+        pShortB := bar_index
+        pShortLvl := lvl
+        pShortO := oHigh
+        pShortLeg := oHigh - close
+        pShortLB := low
+        pShortTouch := 0
+        pShortP := na
+        pShortO10 := o10
+        pShortO05 := o05
+        pShortAtr := atr14
+
+// ------------------------------------------------------------ session filter ---
+h = hour(time, "UTC")
+m = minute(time, "UTC")
+dow = dayofweek(time, "UTC")
+inSession = true
+if sessMode == "London 07:00-16:00"
+    inSession := (h * 60 + m) >= 420 and (h * 60 + m) < 960
+else if sessMode == "NY open 13:30-17:00"
+    inSession := (h * 60 + m) >= 810 and (h * 60 + m) < 1020
+else if sessMode == "Skip Asia (no 00:00-07:00)"
+    inSession := (h * 60 + m) >= 420
+if skipMon and dow == dayofweek.monday
+    inSession := false
+if skipFri and dow == dayofweek.friday
+    inSession := false
+
+// ------------------------------------------------------------------ orders ---
+var float entryPx = na
+var float riskDist = na
+var float stopPx = na
+var float tp1 = na
+var float tp3 = na
+var float beStop = na
+var bool  halfPlan = false
+var bool  beDone = false
+
+useHalf = tgtMode == "Half 1R then BE, rest 3R"
+want3  = tgtMode == "Fixed 3R" or (tgtMode == "Momentum 1R/3R" and sigStrong) or (useHalf and sigStrong)
+halfNow = useHalf and sigStrong
+
+unitsFor(r) =>
+    math.max(1.0, math.floor(strategy.equity * riskPct / 100.0 / math.max(r, syminfo.mintick)))
+
+if longEntry and inSession and strategy.position_size <= 0
+    qty = unitsFor(sigRisk)
+    strategy.entry("Long", strategy.long, qty=qty)
+    entryPx := sigEntry
+    riskDist := sigRisk
+    stopPx := sigStop
+    tp1 := sigEntry + sigRisk
+    tp3 := sigEntry + 3.0 * sigRisk
+    beStop := sigStop
+    halfPlan := halfNow
+    beDone := false
+
+if shortEntry and inSession and strategy.position_size >= 0
+    qty = unitsFor(sigRisk)
+    strategy.entry("Short", strategy.short, qty=qty)
+    entryPx := sigEntry
+    riskDist := sigRisk
+    stopPx := sigStop
+    tp1 := sigEntry - sigRisk
+    tp3 := sigEntry - 3.0 * sigRisk
+    beStop := sigStop
+    halfPlan := halfNow
+    beDone := false
+
+if strategy.position_size > 0
+    if halfPlan
+        if not beDone and high >= tp1
+            beDone := true
+            beStop := entryPx
+        strategy.exit("L1", from_entry="Long", qty_percent=50, stop=stopPx, limit=tp1)
+        strategy.exit("L2", from_entry="Long", stop=beStop, limit=tp3)
+    else
+        strategy.exit("L1", from_entry="Long", stop=stopPx, limit=(want3 ? tp3 : tp1))
+else if strategy.position_size < 0
+    if halfPlan
+        if not beDone and low <= tp1
+            beDone := true
+            beStop := entryPx
+        strategy.exit("S1", from_entry="Short", qty_percent=50, stop=stopPx, limit=tp1)
+        strategy.exit("S2", from_entry="Short", stop=beStop, limit=tp3)
+    else
+        strategy.exit("S1", from_entry="Short", stop=stopPx, limit=(want3 ? tp3 : tp1))
+
+plotshape(longEntry and inSession, title="BTB long trigger", style=shape.triangleup, location=location.belowbar, color=color.new(color.green, 0), size=size.tiny)
+plotshape(shortEntry and inSession, title="BTB short trigger", style=shape.triangledown, location=location.abovebar, color=color.new(color.red, 0), size=size.tiny)
+plot(atr14, "ATR14", color=color.new(color.gray, 60))
