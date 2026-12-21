@@ -270,12 +270,17 @@ def main():
 
     # ---------------- Part 5 best both-positive ----------------
     A('## 6. Best both-positive configurations (selected on IS, holdout shown)\n')
-    bp = [r for r in grid if F(r, 'is_pct') > 0 and F(r, 'oos_pct') > 0 and I(r, 'trades') >= 100]
+    bp_all = [r for r in grid if F(r, 'is_pct') > 0 and F(r, 'oos_pct') > 0 and I(r, 'trades') >= 100]
+    dsh = [r for r in bp_all if r['symbol'] == 'DSHUSD' and r['tf'] == '5m']
+    bp = [r for r in bp_all if not (r['symbol'] == 'DSHUSD' and r['tf'] == '5m')]
     bp.sort(key=lambda r: -F(r, 'is_sum_r'))
-    A(f'{len(bp):,} of the {len(grid):,} grid configurations ({len(bp) / len(grid) * 100:.1f}%) are positive '
+    A(f'{len(bp_all):,} of the {len(grid):,} grid configurations ({len(bp_all) / len(grid) * 100:.1f}%) are positive '
       'in both periods with at least 100 trades. With 85,536 tests a 5% both-positive rate is close to what '
       'random noise gives when the IS and holdout columns are independent; the clustered names below are the '
-      'least weak cases, not proven edges. Top 12 by IS sum R:\n')
+      'least weak cases, not proven edges. '
+      f'Excluded from the table: {len(dsh)} DSHUSD 5m rows (all top rows by IS, e.g. C_wide mom_adx +658% IS / '
+      '+23% holdout) because they show extreme compounding at the 1:10 crypto leverage cap with 45-60% drawdown, '
+      'the same artifact seen in stage 2; treat them as unreliable. Top 12 by IS sum R among the rest:\n')
     A('| Symbol | TF | Structure | Target | HTF | Origin | Path | Session | Trades | IS % | Holdout % | PF | DD % | Pos. m |')
     A('|---|---|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|')
     for r in bp[:12]:
@@ -289,9 +294,9 @@ def main():
     top_names = sorted(by_tf.items(), key=lambda kv: -kv[1])[:8]
     A('Both-positive configurations cluster by symbol/timeframe: '
       + ', '.join(f'{k[0]} {k[1]} ({v})' for k, v in top_names)
-      + '. NDXUSD (5m, 15m), SPXUSD (1m, 5m) and DAXEUR 15m carry many of the best rows; other symbols have '
-      'fewer cases. These clusters are consistent with a short-term index breakout edge, but they were found in '
-      'a large grid and need forward testing.\n')
+      + '. NDXUSD (1m, 5m, 15m), SPXUSD 5m and DSHUSD 15m carry many of the best rows by IS sum R; other '
+      'symbols have fewer cases. These clusters are consistent with a short-term breakout edge in the index '
+      'and crypto names, but they were found in a large grid and need forward testing.\n')
 
     # ---------------- verdict ----------------
     A('## 7. Honest verdict\n')
@@ -305,9 +310,10 @@ def main():
       'remains negative pooled. NY open is the strongest single session filter (IS -885R vs -3,223R), which '
       f'suggests most of the structure\'s weak edge is in the London/NY overlap; {ny[4]}/33 configs are IS '
       'positive and 6/33 both-positive with NY open as the session.\n'
-      '3. **A few concentrated cells hold up in both periods** (NDXUSD 5m, SPXUSD 1m, a few NDXUSD 15m / '
-      'DJIUSD / ETHUSD / XAUUSD / DAXEUR rows). They are selected from 85,536 runs; the both-positive count '
-      'of about 5% is near chance level. Treat them as hypotheses only.\n'
+      '3. **A few concentrated cells hold up in both periods** (NDXUSD 1m/5m, SPXUSD 5m, DSHUSD 15m and a '
+      'few NDXUSD 5m / DJIUSD / ETHUSD / XAUUSD / DAXEUR rows; DSHUSD 5m rows are leverage artifacts). '
+      'They are selected from 85,536 runs; the both-positive count of about 5% is near chance level. Treat '
+      'them as hypotheses only.\n'
       '4. **Weekly auto-optimization is negative** pooled in IS and holdout, with only a few both-positive '
       'symbol/timeframes. It does not rescue the setup.\n'
       '5. **No robust improvement was found here.** This matches the earlier stage-1/2 conclusion: after real '
