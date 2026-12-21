@@ -76,7 +76,7 @@ XAGUSD,5m,bos_origin,next_zone,strict,none,margin3R,ny_pm,2,0.0,-3.3,0.0,0.0,3.6
 XAGUSD,15m,bos_origin,next_zone,strict,none,margin3R,ny_pm,0,0.0,0.0,0.0,0.0,0.0,0
 XAGUSD,60m,bos_origin,next_zone,strict,none,margin3R,ny_pm,0,0.0,0.0,0.0,0.0,0.0,0
 DSHUSD,1m,bos_origin,next_zone,strict,none,margin3R,ny_pm,133,21.1,-100.0,0.0,0.58,100.0,16
-DSHUSD,5m,bos_origin,next_zone,strict,none,margin3R,ny_pm,15,13.3,-74.8,-28.9,0.07,55.8,2
+DSHUSD,5m,bos_origin,next_zone,strict,none,margin3R,ny_pm,15,13.3,-53.4,-0.7,0.07,55.8,2
 DSHUSD,15m,bos_origin,next_zone,strict,none,margin3R,ny_pm,1,0.0,-1.0,0.0,0.0,2.0,0
 DSHUSD,60m,bos_origin,next_zone,strict,none,margin3R,ny_pm,0,0.0,0.0,0.0,0.0,0.0,0
 LTCUSD,1m,bos_origin,next_zone,strict,none,margin3R,ny_pm,47,14.9,-5.9,2.9,0.93,23.8,6
