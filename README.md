@@ -144,3 +144,23 @@ Full report: **[results/REPORT_BTB.md](results/REPORT_BTB.md)**. Same 1-minute D
 npm run btb:run      # full grid + weekly refit (~6 min) -> results/btb_grid.csv, btb_weekly.csv
 npm run btb:report   # results/REPORT_BTB.md
 ```
+
+## Sixth stage: Supply & Demand zones, set-and-forget, WOW, and custom MTF setups
+
+Full report: **[results/REPORT_SND.md](results/REPORT_SND.md)**. Same 1-minute Dukascopy bid data, costs and IS/holdout split (IS to 2024-06-30, holdout 2024-07-01..2025-12-31) on 11 symbols x 1m/5m/15m/60m (44 symbol/timeframe pairs). The two source `.txt` texts were not in the repo; the rules were implemented from the detailed rule brief. Clean zone detector: `python/snd_zones.py`; event generators: `python/snd_events.py`; MTF annotation and simulator: `python/snd_engine.py`; runner: `python/run_snd.py`; report: `python/make_report_snd.py` + `python/snd_report_body.py`. Pine v6 references: `pine/SND_Zones_SetForget.pine` and `pine/SND_Custom_Sweep.pine` (not compiled in TradingView here; the Python engine is the source of truth).
+
+- **Option 1 — taught setups (12):** set-and-forget fresh zone limit, engulf at zone, tested-zone confirmation, QM/MPL, SR flip, fakeout V1/V2/V3, CP continuation, WOW at an H4 zone, over-extension counter-trend, and momentum+location. Pooled taught setups: IS sum R -312,446.8R and holdout -34,004.6R; 167 of 3,168 rows are positive in both periods (5.3%, near chance). Only `momentum_location` is IS-positive (+792.3R) but it loses in holdout (-316.6R); `setforget_fresh` is -142.1R IS / +136.3R holdout. The few both-positive cells are mostly LTCUSD/DSHUSD at 1:10 leverage or one NDXUSD 5m fakeout case.
+- **Option 2 — five custom setups:** `sweep_fresh_htf`, `bos_origin`, `nested_htf`, `sd_displacement`, `quality_continuation`, with 2 profiles x 3 HTF modes x 2 margin modes x 7 sessions x 6 targets. 110,880 backtests; 1,399 rows (1.3%) are positive in both periods with >=100 trades. Top rows are DSHUSD 5m leverage-compounding artifacts (excluded); next are DSHUSD 15m and LTCUSD 1m with high drawdown. No custom setup is positive pooled in both periods under its IS-best config.
+- **Filters:** 17 setups x 24 filter settings x 2 targets x 2 sessions x 44 = 71,808 backtests. Freshness, departure, base count, width and ADX cut trades and losses; `fresh_adx25_opp3` on `setforget_fresh` is IS +3,217R / holdout +141R (15/44 IS+, 9/44 both), while `sd` alone is IS +9,291R / holdout -1,553R. No filter creates a broad edge.
+- **Weekly refit:** 4 setups x 252 candidates x 44 = 44,352 candidate runs and 37,114 weekly selections. `setforget_fresh` is pooled IS +2,668R / holdout +205R, but without LTCUSD the holdout is -93R. 11 of 176 rows are positive in both periods.
+- **Verdict:** no robust positive edge across the 11-symbol basket after real costs. The both-positive cells are research hypotheses only.
+
+```bash
+npm run snd:run        # Option 1 + Option 2 + filters + weekly -> results/snd_*.csv
+npm run snd:combine    # merge part CSVs
+npm run snd:report     # results/REPORT_SND.md and compact per-symbol CSVs
+# or all at once:
+npm run snd:all
+```
+
+Committed outputs: `results/REPORT_SND.md`, `results/snd_weekly.csv`, `results/snd_weekly_choices.json`, compact per-symbol tables (`snd_option1_symbols_a/b/c.csv`, `snd_option2_symbols_a/b.csv`) and small pooled/filter/HTF/session summaries. Large grids (`snd_option1.csv`, `snd_option2.csv`, `snd_filters.csv`) are gitignored and rebuilt by the runner.

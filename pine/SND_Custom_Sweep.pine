@@ -1,0 +1,100 @@
+//@version=6
+// Custom supply/demand setup — liquidity sweep + reclaim + HTF trend + SD range
+// Reference Pine v6 implementation of Option 2 `sweep_fresh_htf` /
+// `sd_displacement` ideas in python/snd_engine.py.
+// NOT COMPILED in TradingView here. The Python engine is the source of truth.
+//
+// Idea from the two books: a liquidity sweep (fakeout) into a fresh H4 demand or
+// supply zone, followed by an LTF engulfing reclaim, with the big picture trend
+// and SD range aligned, is a higher-quality location than a random zone.
+// This compact Pine version trades the LTF sweep + reclaim at the 20-bar range
+// extreme, requires H4 EMA50 alignment and SD range position, and uses a stop
+// behind the sweep extreme. The Python version also checks the active H4 zone
+// and zone freshness; those are in SND_Zones_SetForget.pine.
+strategy("SND Custom — Sweep + HTF + SD Range", overlay=true, process_orders_on_close=true,
+     initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.percent, commission_value=0.0,
+     calc_on_every_tick=false, pyramiding=0)
+
+gS = "Sweep setup"
+sweepLB   = input.int(20, "Sweep lookback (bars)", minval=5, maxval=100, group=gS)
+stopBuf   = input.float(0.15, "Stop buffer beyond sweep extreme (x ATR14)", minval=0.0, maxval=1.0, step=0.05, group=gS)
+tgtMode   = input.string("Fixed 2R", "Target", options=["Fixed 1R", "Fixed 2R", "Fixed 3R"], group=gS)
+riskPct   = input.float(1.0, "Risk per trade (% equity)", minval=0.1, maxval=5.0, group=gS)
+
+gF = "Filters (Book B)"
+htfOn     = input.bool(true, "H4 EMA50 trend alignment", group=gF)
+sdOn      = input.bool(true, "SD range: long in low 30%, short in high 30%", group=gF)
+useSess   = input.bool(false, "UTC session filter", group=gF)
+sessMode  = input.string("NY open 13:30-17:00", "Session", options=["London 07-16", "NY open 13:30-17:00", "Skip Asia (>=07:00)"], group=gF)
+skipMon   = input.bool(false, "Skip Monday", group=gF)
+skipFri   = input.bool(false, "Skip Friday", group=gF)
+
+atr14 = ta.atr(14)
+[htfClose, htfEma] = request.security(syminfo.tickerid, "240", [close, ta.ema(close, 50)], barmerge.gaps_off, barmerge.lookahead_off)
+htfDir = htfClose > htfEma ? 1 : htfClose < htfEma ? -1 : 0
+[dHi, dLo] = request.security(syminfo.tickerid, "D", [ta.highest(high, 20)[1], ta.lowest(low, 20)[1]], barmerge.gaps_off, barmerge.lookahead_off)
+
+inSession() =>
+    mod = hour(time, "UTC") * 60 + minute(time, "UTC")
+    dow = dayofweek(time, "UTC")
+    ok = true
+    if useSess
+        if sessMode == "London 07-16"
+            ok := mod >= 420 and mod < 960
+        else if sessMode == "NY open 13:30-17:00"
+            ok := mod >= 810 and mod < 1020
+        else
+            ok := mod >= 420
+    if skipMon and dow == dayofweek.monday
+        ok := false
+    if skipFri and dow == dayofweek.friday
+        ok := false
+    ok
+
+sdOK(bool isLong) =>
+    !sdOn or na(dHi) or na(dLo) or dHi <= dLo or (isLong ? (close - dLo) / (dHi - dLo) <= 0.30 : (close - dLo) / (dHi - dLo) >= 0.70)
+
+htfOK(bool isLong) =>
+    !htfOn or (isLong ? htfDir == 1 : htfDir == -1)
+
+loPrev = ta.lowest(low, sweepLB)[1]
+hiPrev = ta.highest(high, sweepLB)[1]
+rng = high - low
+body = math.abs(close - open)
+bullReclaim = low < loPrev and close > loPrev and close > open and close > close[1] and (rng > 0 and body / rng >= 0.45) and rng >= 0.6 * atr14
+bearReclaim = high > hiPrev and close < hiPrev and close < open and close < close[1] and (rng > 0 and body / rng >= 0.45) and rng >= 0.6 * atr14
+
+var float entryPx = na
+var float stopPx = na
+var float tpPx = na
+
+targetFor(float entry, float risk, bool isLong) =>
+    float mult = tgtMode == "Fixed 1R" ? 1.0 : tgtMode == "Fixed 2R" ? 2.0 : 3.0
+    entry + (isLong ? 1.0 : -1.0) * mult * risk
+
+if inSession() and strategy.position_size == 0 and atr14 > 0
+    if bullReclaim and htfOK(true) and sdOK(true)
+        float sl = low - stopBuf * atr14
+        float rk = close - sl
+        if rk > 0
+            entryPx := close
+            stopPx := sl
+            tpPx := targetFor(close, rk, true)
+            strategy.entry("LongSweep", strategy.long, comment="Sweep reclaim")
+    if bearReclaim and htfOK(false) and sdOK(false)
+        float sl = high + stopBuf * atr14
+        float rk = sl - close
+        if rk > 0
+            entryPx := close
+            stopPx := sl
+            tpPx := targetFor(close, rk, false)
+            strategy.entry("ShortSweep", strategy.short, comment="Sweep reclaim")
+
+if strategy.position_size > 0
+    strategy.exit("ExitL", from_entry="LongSweep", stop=stopPx, limit=tpPx)
+if strategy.position_size < 0
+    strategy.exit("ExitS", from_entry="ShortSweep", stop=stopPx, limit=tpPx)
+
+plot(htfEma, "H4 EMA50", color=color.new(color.orange, 60))
+plot(atr14, "ATR14", color=color.new(color.gray, 70))
