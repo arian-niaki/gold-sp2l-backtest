@@ -1,0 +1,6 @@
+setup,best_session_by_is,trades,is_sum_r,oos_sum_r,is_positive,both_positive
+sweep_fresh_htf,all,1131,282.3,-39.9,22,7
+bos_origin,ny_open,11248,-1771.5,-319.5,15,10
+nested_htf,ny_open,1977,-185.0,-213.8,16,4
+sd_displacement,all,15697,4568.1,-757.5,12,6
+quality_continuation,ny_open,3366,-574.3,-157.6,20,9

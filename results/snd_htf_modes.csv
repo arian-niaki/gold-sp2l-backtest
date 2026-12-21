@@ -1,0 +1,16 @@
+setup,htf,trades,is_sum_r,oos_sum_r,is_positive,both_positive
+sweep_fresh_htf,none,1131,282.3,-39.9,22,7
+sweep_fresh_htf,strict,317,50.0,-15.6,11,2
+sweep_fresh_htf,ema,355,214.9,-18.0,18,5
+bos_origin,none,28367,-3114.9,-186.3,14,8
+bos_origin,strict,14018,-3147.4,-189.0,8,4
+bos_origin,ema,18798,-3585.0,-204.1,10,6
+nested_htf,none,10272,-480.5,-697.1,20,9
+nested_htf,strict,3318,-697.2,-298.0,14,6
+nested_htf,ema,3819,630.0,-384.3,15,4
+sd_displacement,none,15697,4568.1,-757.5,12,6
+sd_displacement,strict,4460,572.1,-359.4,17,5
+sd_displacement,ema,1632,2206.2,-215.2,8,3
+quality_continuation,none,13439,-1407.0,89.2,9,8
+quality_continuation,strict,9170,-1457.1,-56.1,12,6
+quality_continuation,ema,11930,-1705.2,89.7,8,7

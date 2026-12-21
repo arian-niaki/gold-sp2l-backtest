@@ -1,0 +1,119 @@
+{
+  "by_setup": {
+    "engulf_zone": {
+      "htf": {
+        "ema": 2212,
+        "none": 5114,
+        "strict": 1228
+      },
+      "profile": {
+        "standard": 8122,
+        "strict": 432
+      },
+      "session": {
+        "all": 1371,
+        "london": 1459,
+        "ny_open": 887,
+        "ny_pm": 717,
+        "skip_asia": 1318,
+        "skip_fri": 1313,
+        "skip_mon": 1489
+      },
+      "target": {
+        "fixed_1R": 820,
+        "fixed_2R": 1132,
+        "fixed_3R": 1960,
+        "mom_1R_3R": 644,
+        "next_zone": 1442,
+        "opposing_zone": 2556
+      },
+      "total": 8554
+    },
+    "quality_continuation": {
+      "htf": {
+        "ema": 2189,
+        "none": 3036,
+        "strict": 2052
+      },
+      "profile": {
+        "standard": 5061,
+        "strict": 2216
+      },
+      "session": {
+        "all": 1493,
+        "london": 1143,
+        "ny_open": 676,
+        "ny_pm": 516,
+        "skip_asia": 1078,
+        "skip_fri": 1208,
+        "skip_mon": 1163
+      },
+      "target": {
+        "fixed_1R": 1042,
+        "fixed_2R": 1198,
+        "fixed_3R": 3013,
+        "next_zone": 554,
+        "opposing_zone": 1470
+      },
+      "total": 7277
+    },
+    "setforget_fresh": {
+      "htf": {
+        "ema": 2093,
+        "none": 6471,
+        "strict": 1487
+      },
+      "profile": {
+        "standard": 7432,
+        "strict": 2619
+      },
+      "session": {
+        "all": 2141,
+        "london": 1499,
+        "ny_open": 1166,
+        "ny_pm": 775,
+        "skip_asia": 1441,
+        "skip_fri": 1602,
+        "skip_mon": 1427
+      },
+      "target": {
+        "fixed_1R": 629,
+        "fixed_2R": 1066,
+        "fixed_3R": 3436,
+        "mom_1R_3R": 845,
+        "next_zone": 1240,
+        "opposing_zone": 2835
+      },
+      "total": 10051
+    },
+    "sr_flip": {
+      "htf": {
+        "ema": 3333,
+        "none": 5089,
+        "strict": 2810
+      },
+      "profile": {
+        "standard": 11232
+      },
+      "session": {
+        "all": 950,
+        "london": 2043,
+        "ny_open": 2324,
+        "ny_pm": 2136,
+        "skip_asia": 1171,
+        "skip_fri": 1391,
+        "skip_mon": 1217
+      },
+      "target": {
+        "fixed_1R": 326,
+        "fixed_2R": 829,
+        "fixed_3R": 1529,
+        "mom_1R_3R": 743,
+        "next_zone": 3838,
+        "opposing_zone": 3967
+      },
+      "total": 11232
+    }
+  },
+  "total_selections": 37114
+}

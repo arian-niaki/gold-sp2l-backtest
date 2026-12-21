@@ -28,3 +28,7 @@ results/scalp2_eth.csv
 results/scalp2_vp.csv
 results/btb_grid.csv
 results/btb_run.log
+results/snd_parts/
+results/snd_option1.csv
+results/snd_option2.csv
+results/snd_filters.csv
