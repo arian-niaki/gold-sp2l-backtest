@@ -1,0 +1,294 @@
+//@version=6
+// Supply & Demand Zones — set-and-forget limit and engulf trigger (reference)
+// Reference Pine v6 implementation of python/snd_zones.py + python/snd_engine.py.
+// NOT COMPILED in TradingView here: the Python engine is the backtest source of
+// truth and includes spread, commission, swap, leverage cap and exact fill rules.
+//
+// Rules (long side; short is the mirror):
+//  - ERC: body >= 80% of range and range >= 0.5 x ATR14.
+//  - Base: 1..6 consecutive basing bars (body <= 50% of range and range <= 1 ATR,
+//    or a small marubozu), preceded by an ERC entry leg and followed by an ERC
+//    exit bar closing outside the base.
+//  - Demand zone: proximal = max body high (whole high for one base bar),
+//    distal = lowest low. Supply zone: proximal = min body low (whole low for
+//    one bar), distal = highest high.
+//  - Fresh zone: no touch yet. Invalid when a bar closes beyond the distal line.
+//  - Set-and-forget: buy/sell limit at proximal +/- 10% of zone width, stop at
+//    distal -/+ 25% of zone width. Engulf: enter at close of a bar that trades
+//    into the zone and closes beyond the previous bar high/low and the proximal.
+//  - Exit: fixed 1R/2R/3R, or 3R when momentum is strong (departure >= 1 ATR or
+//    ADX14 >= 25 with DI aligned), else 1R.
+//  - Filters: H4 EMA50 trend, session (UTC), skip Fri/Mon, fresh-only.
+strategy("SND Zones — Set-and-Forget / Engulf", overlay=true, process_orders_on_close=true,
+     initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.percent, commission_value=0.0,
+     calc_on_every_tick=false, pyramiding=0)
+
+// ---------------------------------------------------------------- inputs ---
+gZ = "Zone detection (Book A/B)"
+ercBody    = input.float(0.80, "ERC body / range", minval=0.5, maxval=1.0, step=0.05, group=gZ)
+ercMinAtr  = input.float(0.50, "ERC minimum range (x ATR14)", minval=0.1, maxval=3.0, step=0.05, group=gZ)
+depMinAtr  = input.float(0.60, "Minimum departure beyond base (x ATR14)", minval=0.1, maxval=3.0, step=0.05, group=gZ)
+maxBase    = input.int(6, "Maximum base candles", minval=1, maxval=10, group=gZ)
+baseBody   = input.float(0.50, "Basing max body / range", minval=0.1, maxval=1.0, step=0.05, group=gZ)
+baseAtr    = input.float(1.00, "Basing max range (x ATR14)", minval=0.2, maxval=3.0, step=0.05, group=gZ)
+maxWidth   = input.float(2.00, "Maximum zone width (x ATR14)", minval=0.2, maxval=6.0, step=0.1, group=gZ)
+padPct     = input.float(0.10, "Limit padding (fraction of zone width)", minval=0.0, maxval=0.5, step=0.01, group=gZ)
+wigglePct  = input.float(0.25, "Stop wiggle room (fraction of zone width)", minval=0.0, maxval=1.0, step=0.05, group=gZ)
+
+gE = "Entry / exit"
+entryMode  = input.string("Set and forget limit", "Entry mode", options=["Set and forget limit", "Engulf trigger"], group=gE)
+freshOnly  = input.bool(false, "Only trade fresh zones (no prior touch)", group=gE)
+tgtMode    = input.string("Fixed 3R", "Target mode", options=["Fixed 1R", "Fixed 2R", "Fixed 3R", "Momentum 1R/3R"], group=gE)
+riskPct    = input.float(1.0, "Risk per trade (% equity)", minval=0.1, maxval=5.0, group=gE)
+
+gF = "Filters"
+htfMode    = input.string("Off", "H4 trend filter", options=["Off", "EMA50"], group=gF)
+useSession = input.bool(false, "Use UTC session filter", group=gF)
+sessMode   = input.string("London", "Session", options=["London 07-16", "NY open 13:30-17:00", "NY afternoon 17-21", "Skip Asia (>=07:00)"], group=gF)
+skipMon    = input.bool(false, "Skip Monday", group=gF)
+skipFri    = input.bool(false, "Skip Friday", group=gF)
+
+// -------------------------------------------------------------- indicators ---
+atr14 = ta.atr(14)
+[diP, diM, adx14] = ta.dmi(14, 14)
+[htfClose, htfEma] = request.security(syminfo.tickerid, "240", [close, ta.ema(close, 50)], barmerge.gaps_off, barmerge.lookahead_off)
+htfDir = htfClose > htfEma ? 1 : htfClose < htfEma ? -1 : 0
+
+isErc(int off) =>
+    rng = high[off] - low[off]
+    body = math.abs(close[off] - open[off])
+    rng > 0 and atr14[off] > 0 and body / rng >= ercBody and rng >= ercMinAtr * atr14[off]
+
+isBasing(int off) =>
+    rng = high[off] - low[off]
+    body = math.abs(close[off] - open[off])
+    br = rng > 0 ? body / rng : 1.0
+    rng > 0 and atr14[off] > 0 and ((br <= baseBody and rng <= baseAtr * atr14[off]) or (br >= ercBody and rng <= baseAtr * 0.5 * atr14[off]))
+
+inSession() =>
+    h = hour(time, "UTC")
+    m = minute(time, "UTC")
+    dow = dayofweek(time, "UTC")
+    mod = h * 60 + m
+    ok = true
+    if useSession
+        if sessMode == "London 07-16"
+            ok := mod >= 420 and mod < 960
+        else if sessMode == "NY open 13:30-17:00"
+            ok := mod >= 810 and mod < 1020
+        else if sessMode == "NY afternoon 17-21"
+            ok := mod >= 1020 and mod < 1260
+        else if sessMode == "Skip Asia (>=07:00)"
+            ok := mod >= 420
+    if skipMon and dow == dayofweek.monday
+        ok := false
+    if skipFri and dow == dayofweek.friday
+        ok := false
+    ok
+
+htfOK(int dir) =>
+    htfMode == "Off" or (dir == 1 and htfDir == 1) or (dir == -1 and htfDir == -1)
+
+// ------------------------------------------------------------- zone state ---
+var float demProx = na
+var float demDist = na
+var float demWidth = na
+var float demDep = na
+var int   demStart = na
+var bool  demFresh = false
+var bool  demTouched = false
+
+var float supProx = na
+var float supDist = na
+var float supWidth = na
+var float supDep = na
+var int   supStart = na
+var bool  supFresh = false
+var bool  supTouched = false
+
+newDemand = false
+newSupply = false
+float newDemProx = na
+float newDemDist = na
+float newDemDep = na
+float newSupProx = na
+float newSupDist = na
+float newSupDep = na
+
+// Detect a base ending on the previous bar (index 1..blen) and an exit ERC on bar 0.
+if bar_index > maxBase + 2 and isErc(0) and isBasing(1)
+    int blen = 0
+    for i = 1 to maxBase
+        if isBasing(i)
+            blen += 1
+        else
+            break
+    if blen >= 1 and blen <= maxBase and isErc(blen + 1)
+        float bHi = high[1]
+        float bLo = low[1]
+        float bodyTop = math.max(open[1], close[1])
+        float bodyBot = math.min(open[1], close[1])
+        for i = 1 to blen
+            bHi := math.max(bHi, high[i])
+            bLo := math.min(bLo, low[i])
+            bodyTop := math.max(bodyTop, math.max(open[i], close[i]))
+            bodyBot := math.min(bodyBot, math.min(open[i], close[i]))
+        if close > open and close > bHi
+            float px = blen == 1 ? bHi : bodyTop
+            float dx = bLo
+            float w = dx - px
+            w := math.abs(w)
+            float dp = (close - bHi) / atr14
+            if w > 0 and w <= maxWidth * atr14 and dp >= depMinAtr
+                newDemand := true
+                newDemProx := px
+                newDemDist := dx
+                newDemDep := dp
+        else if close < open and close < bLo
+            float px = blen == 1 ? bLo : bodyBot
+            float dx = bHi
+            float w = dx - px
+            w := math.abs(w)
+            float dp = (bLo - close) / atr14
+            if w > 0 and w <= maxWidth * atr14 and dp >= depMinAtr
+                newSupply := true
+                newSupProx := px
+                newSupDist := dx
+                newSupDep := dp
+
+// Update freshness / invalidation of the stored demand and supply zones.
+bool demInvalid = false
+bool supInvalid = false
+if newDemand
+    demProx := newDemProx
+    demDist := newDemDist
+    demWidth := math.abs(demProx - demDist)
+    demDep := newDemDep
+    demStart := bar_index
+    demFresh := true
+    demTouched := false
+    label.new(bar_index, low, "Demand", style=label.style_label_up, color=color.new(color.green, 80), textcolor=color.black, size=size.tiny)
+if newSupply
+    supProx := newSupProx
+    supDist := newSupDist
+    supWidth := math.abs(supProx - supDist)
+    supDep := newSupDep
+    supStart := bar_index
+    supFresh := true
+    supTouched := false
+    label.new(bar_index, high, "Supply", style=label.style_label_down, color=color.new(color.red, 80), textcolor=color.black, size=size.tiny)
+
+if not na(demProx) and not newDemand
+    if close < demDist
+        demInvalid := true
+    if low <= demProx + 0.05 * demWidth
+        demTouched := true
+        if demTouched and low > demDist
+            demFresh := false
+if not na(supProx) and not newSupply
+    if close > supDist
+        supInvalid := true
+    if high >= supProx - 0.05 * supWidth
+        supTouched := true
+        if supTouched and high < supDist
+            supFresh := false
+
+// ------------------------------------------------------------- trade state ---
+var float entryPx = na
+var float stopPx = na
+var float riskDist = na
+var float tpPx = na
+var bool  longPending = false
+var bool  shortPending = false
+
+strongNow(bool isLong) =>
+    bool diOK = isLong ? diP > diM : diM > diP
+    bool strong = (isLong ? demDep : supDep) >= 1.0 or (adx14 >= 25.0 and diOK)
+    strong
+
+targetFor(float entry, float risk, bool isLong, bool strong) =>
+    float mult = 1.0
+    if tgtMode == "Fixed 2R"
+        mult := 2.0
+    else if tgtMode == "Fixed 3R"
+        mult := 3.0
+    else if tgtMode == "Momentum 1R/3R"
+        mult := strong ? 3.0 : 1.0
+    entry + (isLong ? 1.0 : -1.0) * mult * risk
+
+// Cancel pending limit orders when their zone is invalidated.
+if longPending and strategy.position_size == 0 and (demInvalid or na(demProx))
+    strategy.cancel("LongSND")
+    longPending := false
+if shortPending and strategy.position_size == 0 and (supInvalid or na(supProx))
+    strategy.cancel("ShortSND")
+    shortPending := false
+
+// New set-and-forget limit orders are placed when a fresh zone is confirmed.
+if entryMode == "Set and forget limit" and inSession() and strategy.position_size == 0
+    if newDemand and htfOK(1) and (not freshOnly or demFresh)
+        float w = math.abs(newDemProx - newDemDist)
+        float lim = newDemProx + padPct * w
+        float sl = newDemDist - wigglePct * w
+        float rk = lim - sl
+        if rk > 0
+            if longPending
+                strategy.cancel("LongSND")
+            entryPx := lim
+            stopPx := sl
+            riskDist := rk
+            tpPx := targetFor(lim, rk, true, newDemDep >= 1.0 or (adx14 >= 25.0 and diP > diM))
+            longPending := true
+            strategy.entry("LongSND", strategy.long, limit=lim, stop=sl, comment="SND limit")
+    if newSupply and htfOK(-1) and (not freshOnly or supFresh)
+        float w = math.abs(newSupProx - newSupDist)
+        float lim = newSupProx - padPct * w
+        float sl = newSupDist + wigglePct * w
+        float rk = sl - lim
+        if rk > 0
+            if shortPending
+                strategy.cancel("ShortSND")
+            entryPx := lim
+            stopPx := sl
+            riskDist := rk
+            tpPx := targetFor(lim, rk, false, newSupDep >= 1.0 or (adx14 >= 25.0 and diM > diP))
+            shortPending := true
+            strategy.entry("ShortSND", strategy.short, limit=lim, stop=sl, comment="SND limit")
+
+// Engulf trigger at an active zone.
+if entryMode == "Engulf trigger" and inSession() and strategy.position_size == 0
+    if not na(demProx) and not demInvalid and htfOK(1) and (not freshOnly or demFresh)
+        bool atZone = low <= demProx + 0.15 * demWidth
+        bool trig = atZone and close > demProx and close > open and close > high[1]
+        if trig and bar_index > demStart
+            float sl = demDist - wigglePct * demWidth
+            float rk = close - sl
+            if rk > 0
+                entryPx := close
+                stopPx := sl
+                riskDist := rk
+                tpPx := targetFor(close, rk, true, strongNow(true))
+                strategy.entry("LongSND", strategy.long, comment="SND engulf")
+    if not na(supProx) and not supInvalid and htfOK(-1) and (not freshOnly or supFresh)
+        bool atZone = high >= supProx - 0.15 * supWidth
+        bool trig = atZone and close < supProx and close < open and close < low[1]
+        if trig and bar_index > supStart
+            float sl = supDist + wigglePct * supWidth
+            float rk = sl - close
+            if rk > 0
+                entryPx := close
+                stopPx := sl
+                riskDist := rk
+                tpPx := targetFor(close, rk, false, strongNow(false))
+                strategy.entry("ShortSND", strategy.short, comment="SND engulf")
+
+// Manage the open position.
+if strategy.position_size > 0
+    longPending := false
+    strategy.exit("ExitL", from_entry="LongSND", stop=stopPx, limit=tpPx)
+if strategy.position_size < 0
+    shortPending := false
+    strategy.exit("ExitS", from_entry="ShortSND", stop=stopPx, limit=tpPx)
+
+plot(atr14, "ATR14", color=color.new(color.gray, 70))
