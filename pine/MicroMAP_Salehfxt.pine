@@ -1,0 +1,164 @@
+//@version=6
+// Micro MAP (Salehfxt plan 2) - reference implementation, NOT COMPILED in TradingView here.
+// The Python engine (python/map_engine.py + python/map_sim.py) is the backtest source of truth.
+// H1/H2/H3 and L1/L2/L3 micro pullback entries, pin-bar variant, spike leg,
+// RR2 on H1/H2/L1/L2 and RR3 on H3/L3, Plan 2 Iran windows and daily/weekly limits.
+strategy("Micro MAP Salehfxt (reference)", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.0)
+
+// ---- inputs ---------------------------------------------------------------
+spikeATR    = input.float(1.0, "Spike bar range >= ATR x", minval=0.2, step=0.1)
+bodyRatio   = input.float(0.55, "Spike bar body / range >=", minval=0.2, step=0.05)
+riskPct     = input.float(0.5, "Risk per trade % of equity", minval=0.05, step=0.05)
+pinOnly     = input.bool(false, "Take only pin-bar micro entries")
+usePlan2    = input.bool(true, "Use Plan 2 Iran windows (06:30-08:30, 12:30-14:30 UTC)")
+useRiskCaps = input.bool(true, "Max 4 trades/day; daily -3%/+4%; weekly -6%/+8%")
+useTrend    = input.bool(false, "Require HTF EMA50 trend alignment")
+htfTF       = input.timeframe("60", "HTF trend timeframe")
+
+// ---- session / trend ------------------------------------------------------
+utcMin = hour(time, "UTC") * 60 + minute(time, "UTC")
+inPlan2 = (utcMin >= 390 and utcMin < 510) or (utcMin >= 750 and utcMin < 870)
+sessionOK = not usePlan2 or inPlan2
+htfEma = request.security(syminfo.tickerid, htfTF, ta.ema(close, 50),
+     barmerge.gaps_off, barmerge.lookahead_off)
+htfEmaPrev = request.security(syminfo.tickerid, htfTF, ta.ema(close, 50)[1],
+     barmerge.gaps_off, barmerge.lookahead_off)
+htfUp = close > nz(htfEmaPrev, htfEma)
+htfDn = close < nz(htfEmaPrev, htfEma)
+
+// ---- candle anatomy -------------------------------------------------------
+atr14 = ta.atr(14)
+rng   = high - low
+body  = math.abs(close - open)
+upShadow   = high - math.max(open, close)
+downShadow = math.min(open, close) - low
+pinLong  = rng > 0 and body <= 0.35 * rng and downShadow >= 2.0 * upShadow and downShadow >= 0.5 * rng
+pinShort = rng > 0 and body <= 0.35 * rng and upShadow >= 2.0 * downShadow and upShadow >= 0.5 * rng
+strongBull = rng >= spikeATR * atr14 and body >= bodyRatio * rng and body >= 0.25 * atr14 and close > open
+strongBear = rng >= spikeATR * atr14 and body >= bodyRatio * rng and body >= 0.25 * atr14 and close < open
+
+// ---- spike leg and latest pullback candle --------------------------------
+var int   legDir = 0
+var float legSpike = 0.0
+var int   candBar = na
+var float candHi = na
+var float candLo = na
+var int   candPin = 0
+var int   hFail = 0
+var int   lFail = 0
+var float pendStop = na
+var float pendTgt = na
+var int   pendLev = 0
+var int   pendDir = 0
+
+if strongBull
+    if legDir != 1
+        legDir := 1
+        hFail := 0
+        lFail := 0
+    legSpike := math.max(legSpike, rng / atr14)
+if strongBear
+    if legDir != -1
+        legDir := -1
+        hFail := 0
+        lFail := 0
+    legSpike := math.max(legSpike, rng / atr14)
+
+// resolve the previous pending micro entry (stop first, then its 2R/3R target)
+if pendDir == 1 and low <= pendStop
+    hFail := pendLev < 3 ? pendLev : 0
+    pendDir := 0
+else if pendDir == 1 and high >= pendTgt
+    hFail := 0
+    pendDir := 0
+if pendDir == -1 and high >= pendStop
+    lFail := pendLev < 3 ? pendLev : 0
+    pendDir := 0
+else if pendDir == -1 and low <= pendTgt
+    lFail := 0
+    pendDir := 0
+
+// trigger when the latest LH/LL (long) or HH/HL (short) micro candle is taken out
+longTrig  = legDir == 1  and not na(candBar) and high > candHi and (not pinOnly or candPin == 1)
+shortTrig = legDir == -1 and not na(candBar) and low < candLo and (not pinOnly or candPin == 1)
+
+// update latest pullback candle after the trigger check
+if legDir == 1 and high < high[1] and low < low[1]
+    candBar := bar_index
+    candHi := high
+    candLo := low
+    candPin := pinLong ? 1 : 0
+if legDir == -1 and high > high[1] and low > low[1]
+    candBar := bar_index
+    candHi := high
+    candLo := low
+    candPin := pinShort ? 1 : 0
+
+// ---- daily / weekly risk guards -------------------------------------------
+var float dayStart = strategy.equity
+var float weekStart = strategy.equity
+var int dayId = dayofyear(time, "UTC")
+var int weekId = weekofyear(time, "UTC")
+var int dayTrades = 0
+dayNow = dayofyear(time, "UTC")
+weekNow = weekofyear(time, "UTC")
+if dayNow != dayId
+    dayId := dayNow
+    dayStart := strategy.equity
+    dayTrades := 0
+if weekNow != weekId
+    weekId := weekNow
+    weekStart := strategy.equity
+dailyPct = (strategy.equity - dayStart) / dayStart * 100.0
+weeklyPct = (strategy.equity - weekStart) / weekStart * 100.0
+riskBlock = useRiskCaps and (dayTrades >= 4 or dailyPct <= -3.0 or dailyPct >= 4.0 or weeklyPct <= -6.0 or weeklyPct >= 8.0)
+
+// ---- entries / exits ------------------------------------------------------
+var float stopPx = na
+var float tgtPx = na
+var int   curLev = 0
+canEnter = strategy.position_size == 0 and barstate.isconfirmed and not riskBlock and sessionOK
+
+if canEnter and longTrig and (not useTrend or htfUp) and hFail < 3
+    lev = hFail + 1
+    stopPx := candLo - 0.10 * atr14
+    risk = close - stopPx
+    if risk > 0
+        rr = lev == 3 ? 3.0 : 2.0
+        tgtPx := close + rr * risk
+        curLev := lev
+        pendDir := 1
+        pendLev := lev
+        pendStop := stopPx
+        pendTgt := tgtPx
+        qty = (strategy.equity * riskPct / 100.0) / risk
+        strategy.entry("MicroL", strategy.long, qty=qty)
+        dayTrades += 1
+        candBar := na
+if canEnter and shortTrig and (not useTrend or htfDn) and lFail < 3
+    lev = lFail + 1
+    stopPx := candHi + 0.10 * atr14   // micro pullback candle high in the short leg
+    risk = stopPx - close
+    if risk > 0
+        rr = lev == 3 ? 3.0 : 2.0
+        tgtPx := close - rr * risk
+        curLev := lev
+        pendDir := -1
+        pendLev := lev
+        pendStop := stopPx
+        pendTgt := tgtPx
+        qty = (strategy.equity * riskPct / 100.0) / risk
+        strategy.entry("MicroS", strategy.short, qty=qty)
+        dayTrades += 1
+        candBar := na
+
+if strategy.position_size > 0
+    strategy.exit("MicroL-exit", from_entry="MicroL", stop=stopPx, limit=tgtPx)
+if strategy.position_size < 0
+    strategy.exit("MicroS-exit", from_entry="MicroS", stop=stopPx, limit=tgtPx)
+
+// Reference notes: BE-zone micro entries and the "unseen guard" second-signal rule are in
+// python/map_engine.py (annotate_zones); the Python grid also tests the 5m->1m MTF,
+// pin-only, SPIKE-ATR, trend, session and risk-limit combinations.
