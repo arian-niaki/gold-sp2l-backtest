@@ -1,0 +1,135 @@
+{
+ "cells": {
+  "DJIUSD 60m": {
+   "trades": 0,
+   "is_sum_r": -0.0,
+   "oos_sum_r": 0.0,
+   "is_pct": 0.0,
+   "oos_pct": -0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12
+  },
+  "BRNUSD 15m": {
+   "trades": 0,
+   "is_sum_r": -0.0,
+   "oos_sum_r": -0.0,
+   "is_pct": -0.0,
+   "oos_pct": 0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12
+  },
+  "XAUUSD 60m": {
+   "trades": 0,
+   "is_sum_r": 0.0,
+   "oos_sum_r": -0.0,
+   "is_pct": 0.0,
+   "oos_pct": 0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 13
+  },
+  "SPXUSD 60m": {
+   "trades": 0,
+   "is_sum_r": -0.0,
+   "oos_sum_r": 0.0,
+   "is_pct": -0.0,
+   "oos_pct": 0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 9
+  },
+  "DAXEUR 60m": {
+   "trades": 0,
+   "is_sum_r": 0.0,
+   "oos_sum_r": -0.0,
+   "is_pct": 0.0,
+   "oos_pct": -0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12
+  },
+  "LTCUSD 5m": {
+   "trades": 0,
+   "is_sum_r": 0.0,
+   "oos_sum_r": 0.0,
+   "is_pct": -0.0,
+   "oos_pct": -0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12,
+   "weekend_free": {
+    "trades": 626,
+    "is_sum_r": -11.36,
+    "oos_sum_r": 103.45,
+    "is_pct": -20.1,
+    "oos_pct": 163.52,
+    "max_dd_pct": 53.8
+   }
+  },
+  "LTCUSD 15m": {
+   "trades": 0,
+   "is_sum_r": -0.0,
+   "oos_sum_r": 0.0,
+   "is_pct": -0.0,
+   "oos_pct": -0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 13,
+   "weekend_free": {
+    "trades": 115,
+    "is_sum_r": 26.01,
+    "oos_sum_r": 11.55,
+    "is_pct": 27.52,
+    "oos_pct": 11.63,
+    "max_dd_pct": 16.55
+   }
+  },
+  "LTCUSD 60m": {
+   "trades": 0,
+   "is_sum_r": 0.0,
+   "oos_sum_r": -0.0,
+   "is_pct": 0.0,
+   "oos_pct": 0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12,
+   "weekend_free": {
+    "trades": 20,
+    "is_sum_r": 7.25,
+    "oos_sum_r": 2.7,
+    "is_pct": 7.21,
+    "oos_pct": 2.63,
+    "max_dd_pct": 4.52
+   }
+  },
+  "EURUSD 60m": {
+   "trades": 0,
+   "is_sum_r": -0.0,
+   "oos_sum_r": -0.0,
+   "is_pct": -0.0,
+   "oos_pct": 0.0,
+   "fast_sum_r": 0.0,
+   "fast_trades": 0,
+   "sens_variants": 19,
+   "sens_both_positive": 12
+  }
+ },
+ "alternatives": {
+  "cells": 9,
+  "filter_rows": 44,
+  "hyp_config": 1,
+  "sensitivity_variants": 171,
+  "mc_resamples": 9000,
+  "leverage_runs": 12
+ }
+}
