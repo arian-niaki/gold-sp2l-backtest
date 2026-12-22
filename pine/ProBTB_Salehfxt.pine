@@ -1,0 +1,199 @@
+//@version=6
+// Pro BTB (Salehfxt plan 1) - reference implementation, NOT COMPILED in TradingView here.
+// The Python engine (python/map_engine.py + python/map_sim.py) is the backtest source of truth.
+// Run on the trigger chart (1m or 5m). The BE zone is found on the same chart; for the
+// 5m-structure/1m-trigger MTF study, use pine/Combined_BE_MicroMAP.pine or set zoneTF="5".
+// All logic uses confirmed bars; entries are on bar close; stops are checked first.
+strategy("Pro BTB Salehfxt (reference)", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.0)
+
+// ---- inputs ---------------------------------------------------------------
+zoneTF       = input.timeframe("5", "BE zone timeframe (same as chart for single-TF)")
+spikeATR     = input.float(1.0, "Strong break candle: range >= ATR x", minval=0.2, step=0.1)
+bodyRatio    = input.float(0.55, "Strong candle body / range >=", minval=0.2, step=0.05)
+lookback     = input.int(5, "Prior local high/low lookback", minval=2)
+maxAge       = input.int(96, "BE zone life in zoneTF bars", minval=4)
+touchATR     = input.float(0.05, "Zone touch tolerance (ATR)", minval=0.0, step=0.01)
+invATR       = input.float(0.50, "Zone invalidation (ATR through far side)", minval=0.1, step=0.05)
+riskPct      = input.float(0.5, "Risk per trade % of equity", minval=0.05, step=0.05)
+rrTarget     = input.float(3.0, "Primary RR target", minval=0.5, step=0.5)
+halfAt2R     = input.bool(true, "Take half at 2R and move stop to break-even")
+usePlanWin   = input.bool(true, "Use Plan 1 Iran windows (07:00-10:00, 12:30-15:00 UTC)")
+useRiskCaps  = input.bool(true, "Daily 2 stops/-1%, weekly -3%; daily target 1.5%, weekly 4%")
+useTrend     = input.bool(false, "Require HTF EMA50 trend alignment")
+htfTF        = input.timeframe("60", "HTF trend timeframe")
+
+// ---- session helpers (data is UTC; Iran = UTC+3:30) -----------------------
+utcMin = hour(time, "UTC") * 60 + minute(time, "UTC")
+inPlan1 = (utcMin >= 420 and utcMin < 600) or (utcMin >= 750 and utcMin < 900)
+sessionOK = not usePlanWin or inPlan1
+
+// ---- HTF trend ------------------------------------------------------------
+htfEma = request.security(syminfo.tickerid, htfTF, ta.ema(close, 50),
+     barmerge.gaps_off, barmerge.lookahead_off)
+htfEmaPrev = request.security(symbol.tickerid, htfTF, ta.ema(close, 50)[1],
+     barmerge.gaps_off, barmerge.lookahead_off)
+htfUp = close > nz.htfEmaPrev, htfEma)
+htfDn = close < nz.htfEmaPrev, htfEma)
+
+// ---- BE zones on the chart timeframe ------------------------------------
+atr14 = ta.atr(14)
+rng   = high - low
+body  = math.abs(close - open)
+strong = rng >= spikeATR * atr14 and body >= bodyRatio * rng and body >= 0.25 * atr14
+
+// previous local high/low and broken candle
+priorHi = ta.highest(high[1], lookback)
+priorLo = ta.lowest(low[1], lookback)
+var int   zDir   = 0
+var float zTop   = na
+var float zBot   = na
+var float zGuard = na
+var int   zConf  = na
+var int   zTouch = na
+var bool  zMtr   = false
+var bool  zStruct = false
+
+// fractal swing (S=3) confirmed 3 bars later, for structure / MTR flags
+sh = ta.pivothigh(high, 3, 3)
+sl = ta.pivotlow(low, 3, 3)
+var float lastSH = na
+var float lastSL = na
+var float prevSL = na
+var float prevSH = na
+if not na(sh)
+    prevSH := lastSH
+    lastSH := sh
+if not na(sl)
+    prevSL := lastSL
+    lastSL := sl
+
+isBullBreak = strong and close > open and close > high[lookback] and close > open[1]
+isBearBreak = strong and close < open and close < low[lookback]  and close < open[1]
+if isBullBreak
+    zDir := 1
+    zTop := close
+    zBot := priorHi
+    zGuard := low[lookback]
+    zConf := bar_index
+    zTouch := na
+    zStruct := not na(lastSH) and close > lastSH
+    zMtr := not na(prevSL) and not na(lastSL) and lastSL < prevSL and not na(lastSH) and high > lastSH
+if isBearBreak
+    zDir := -1
+    zBot := close
+    zTop := priorLo
+    zGuard := high[lookback]
+    zConf := bar_index
+    zTouch := na
+    zStruct := not na(lastSL) and close < lastSL
+    zMtr := not na(prevSH) and not na(lastSH) and lastSH > prevSH and not na(lastSL) and low < lastSL
+
+// expire / invalidate and detect first return
+if zDir != 0
+    aged = bar_index - zConf > maxAge
+    deadLong = zDir == 1 and close < zBot - invATR * atr14
+    deadShort = zDir == -1 and close > zTop + invATR * atr14
+    if aged or deadLong or deadShort
+        zDir := 0
+    else if bar_index > zConf and na(zTouch)
+        touched = zDir == 1 ? (low <= zTop + touchATR * atr14 and high >= zBot - touchATR * atr14) : (high >= zBot - touchATR * atr14 and low <= zTop + touchATR * atr14)
+        if touched
+            zTouch := bar_index
+
+// ---- triggers after first return ------------------------------------------
+// 3-push: >=3 LH/LL bars (long) or HH/HL bars (short) in the last 6 bars
+pushDn = (high < high[1] and low < low[1])
+pushUp = (high > high[1] and low > low[1])
+cntDn = math.sum(pushDn ? 1 : 0, 6)
+cntUp = math.sum(pushUp ? 1 : 0, 6)
+confirmBull = rng >= 0.8 * atr14 and body >= 0.55 * rng and close > open and close > high[1]
+confirmBear = rng >= 0.8 * atr14 and body >= 0.55 * rng and close < open and close < low[1]
+long3  = zDir == 1  and not na(zTouch) and cntDn >= 3 and confirmBull
+short3 = zDir == -1 and not na(zTouch) and cntUp >= 3 and confirmBear
+
+// SP2L-style break-retest trigger (reference simplification):
+// a strong break bar followed by a retest and a bar breaking the prior bar high/low
+var float breakHi = na
+var float breakLo = na
+var int   breakBar = na
+if strong and close > open and close > high[1]
+    breakHi := high
+    breakLo := low
+    breakBar := bar_index
+if strong and close < open and close < low[1]
+    breakHi := high
+    breakLo := low
+    breakBar := bar_index
+retestLong  = zDir == 1  and not na(breakBar) and bar_index > breakBar and bar_index - breakBar <= 12 and low <= breakHi and close > breakHi and high > high[1]
+retestShort = zDir == -1 and not na(breakBar) and bar_index > breakBar and bar_index - breakBar <= 12 and high >= breakLo and close < breakLo and low < low[1]
+longSP2L  = zDir == 1  and not na(zTouch) and retestLong
+shortSP2L = zDir == -1 and not na(zTouch) and retestShort
+
+// optional trend and structure/MTR filters
+longOK  = sessionOK and (not useTrend or htfUp) and (long3 or longSP2L)
+shortOK = sessionOK and (not useTrend or htfDn) and (short3 or shortSP2L)
+
+// ---- daily / weekly risk guards (percent of start equity) -----------------
+var float dayStart = strategy.equity
+var float weekStart = strategy.equity
+var int dayId = dayofyear(time, "UTC")
+var int weekId = weekofyear(time, "UTC")
+dayNow = dayofyear(time, "UTC")
+weekNow = weekofyear(time, "UTC")
+if dayNow != dayId
+    dayId := dayNow
+    dayStart := strategy.equity
+if weekNow != weekId
+    weekId := weekNow
+    weekStart := strategy.equity
+dailyPct = (strategy.equity - dayStart) / dayStart * 100.0
+weeklyPct = (strategy.equity - weekStart) / weekStart * 100.0
+riskBlock = useRiskCaps and (dailyPct <= -1.0 or dailyPct >= 1.5 or weeklyPct <= -3.0 or weeklyPct >= 4.0)
+
+// ---- entries / exits ------------------------------------------------------
+var float stopPx = na
+var float tgtPx  = na
+var float tgt1Px = na
+var bool  isLong = false
+var bool  halfDone = false
+
+canEnter = strategy.position_size == 0 and not riskBlock and barstate.isconfirmed
+if canEnter and longOK
+    stopPx := low - 0.10 * atr14
+    risk = close - stopPx
+    if risk > 0
+        tgtPx := close + rrTarget * risk
+        tgt1Px := close + 2.0 * risk
+        isLong := true
+        halfDone := false
+        qty = (strategy.equity * riskPct / 100.0) / risk
+        strategy.entry("ProL", strategy.long, qty=qty)
+if canEnter and shortOK
+    stopPx := high + 0.10 * atr14
+    risk = stopPx - close
+    if risk > 0
+        tgtPx := close - rrTarget * risk
+        tgt1Px := close - 2.0 * risk
+        isLong := false
+        halfDone := false
+        qty = (strategy.equity * riskPct / 100.0) / risk
+        strategy.entry("ProS", strategy.short, qty=qty)
+
+if strategy.position_size > 0
+    if halfAt2R and not halfDone and high >= tgt1Px
+        strategy.close("ProL", qty_percent=50, comment="half 2R")
+        halfDone := true
+        stopPx := math.max(stopPx, strategy.position_avg_price)
+    strategy.exit("ProL-exit", from_entry="ProL", stop=stopPx, limit=tgtPx)
+if strategy.position_size < 0
+    if halfAt2R and not halfDone and low <= tgt1Px
+        strategy.close("ProS", qty_percent=50, comment="half 2R")
+        halfDone := true
+        stopPx := math.min(stopPx, strategy.position_avg_price)
+    strategy.exit("ProS-exit", from_entry="ProS", stop=stopPx, limit=tgtPx)
+
+// reference-only notes: structure/MTR flags are calculated above; enable them by adding
+// zStruct / zMtr to longOK/shortOK in your copy. Python tests all combinations and
+// includes the 5m->1m MTF and daily/weekly limits in the simulator.
