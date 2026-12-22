@@ -263,7 +263,8 @@ def btb_events(ctx):
            np.zeros(cap), np.zeros(cap), np.zeros(cap),
            np.zeros(cap, dtype=np.int8), np.zeros(cap, dtype=np.int8),
            np.zeros(cap, dtype=np.int8), np.zeros(cap, dtype=np.int8),
-           np.zeros(cap, dtype=np.int8), np.zeros(cap, dtype=np.int8)]
+           np.zeros(cap, dtype=np.int8), np.zeros(cap, dtype=np.int8),
+           np.zeros(cap, dtype=np.int8)]
     cnt = be.gen_events(o, h, l, c, atr, ctx['adx'], ctx['pdi'], ctx['mdi'],
                         z8, z8, nan, nan, 3, 1.0, 12, 8, 0.25, 0.5, 0.10, *arr, cap)
     keys = ['bar', 'dir', 'entry', 'stop', 'risk', 'sadx', 'sleg', 'hs', 'he',
