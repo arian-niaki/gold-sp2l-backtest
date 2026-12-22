@@ -32,12 +32,12 @@ sessionOK = not usePlanWin or inPlan1
 // ---- HTF trend ------------------------------------------------------------
 htfEma = request.security(syminfo.tickerid, htfTF, ta.ema(close, 50),
      barmerge.gaps_off, barmerge.lookahead_off)
-htfEmaPrev = request.security(symbol.tickerid, htfTF, ta.ema(close, 50)[1],
+htfEmaPrev = request.security(syminfo.tickerid, htfTF, ta.ema(close, 50)[1],
      barmerge.gaps_off, barmerge.lookahead_off)
-htfUp = close > nz.htfEmaPrev, htfEma)
-htfDn = close < nz.htfEmaPrev, htfEma)
+htfUp = close > nz(htfEmaPrev, htfEma)
+htfDn = close < nz(htfEmaPrev, htfEma)
 
-// ---- BE zones on the chart timeframe ------------------------------------
+// ---- BE zones on the chart timeframe --------------------------------------
 atr14 = ta.atr(14)
 rng   = high - low
 body  = math.abs(close - open)
