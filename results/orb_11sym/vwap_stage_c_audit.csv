@@ -1,0 +1,10 @@
+symbol,tf,best_filter,twin_filter,range_min,buffer_frac,is_trades_with,is_trades_without,oos_trades_with,oos_trades_without,blocked_is,blocked_oos,is_net_with,is_net_without,oos_net_with,oos_net_without,direct_vwap_violations,identical_is,identical_oos
+EURUSD,15m,combo_vwap_htf1_prevny,combo_htf1_prevny,15,0.1,79,79,33,33,0,0,35.728612,35.728612,5.304108,5.304108,0,True,True
+XAGUSD,5m,combo_vwap_htf1_prevny,combo_htf1_prevny,10,0.0,67,67,14,14,0,0,-0.22449,-0.22449,6.03892,6.03892,0,True,True
+XAGUSD,15m,combo_vwap_htf1_prevny,combo_htf1_prevny,30,0.0,68,68,23,23,0,0,-4.250684,-4.250684,-0.113301,-0.113301,0,True,True
+BRNUSD,1m,combo_vwap_htf1_prevny,combo_htf1_prevny,10,0.1,72,72,43,43,0,0,5.89745,5.89745,-16.116564,-16.116564,0,True,True
+BRNUSD,3m,combo_vwap_htf1_prevny,combo_htf1_prevny,60,0.2,110,110,49,49,0,0,12.583041,12.583041,-12.217965,-12.217965,0,True,True
+ETHUSD,3m,combo_vwap_htf1_prevny,combo_htf1_prevny,10,0.2,104,104,33,33,0,0,70.738779,70.738779,-10.035871,-10.035871,0,True,True
+ETHUSD,5m,combo_vwap_htf1_prevny,combo_htf1_prevny,60,0.0,131,131,57,57,0,0,64.463614,64.463614,4.856111,4.856111,0,True,True
+LTCUSD,1m,combo_vwap_htf1_prevny,combo_htf1_prevny,15,0.0,91,91,44,44,0,0,25.073383,25.073383,19.614494,19.614494,0,True,True
+LTCUSD,3m,combo_vwap_htf1_prevny,combo_htf1_prevny,5,0.1,82,83,39,39,1,0,19.608359,15.367699,20.716523,20.716523,12,False,True

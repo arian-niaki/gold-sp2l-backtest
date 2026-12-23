@@ -1,0 +1,31 @@
+{
+  "cells": 44,
+  "blocked_total_full": 0,
+  "blocked_total_is": 0,
+  "blocked_total_oos": 0,
+  "cells_with_any_block": 0,
+  "cells_baseline_equals_vwap": 44,
+  "direct_violations_total": 0,
+  "direct_checked_triggers_total": 62396,
+  "min_margin_pct_overall": 0.0010833531947952702,
+  "combo_rows": 176,
+  "combo_blocked_total": 0,
+  "combo_identical_rows": 176,
+  "stagec_vwap_cells": 9,
+  "stagec_blocked_is": 1,
+  "stagec_blocked_oos": 0,
+  "stagec_identical_is": 8,
+  "stagec_identical_oos": 9,
+  "override_checks": [
+    {
+      "test": "vwap_prev_forced_to_1e9_NDXUSD_1m",
+      "baseline_trades": 1275,
+      "vwap_forced_trades": 605,
+      "filter_consumed": true,
+      "forced_note": "vwap_prev forced to 1e9 blocks all BUY triggers; SELL triggers still pass (raw < VWAP)",
+      "evaluate_grid_vwap_trades": 1275,
+      "run_single_vwap_trades": 1275,
+      "evaluate_grid_matches_run_single": true
+    }
+  ]
+}
