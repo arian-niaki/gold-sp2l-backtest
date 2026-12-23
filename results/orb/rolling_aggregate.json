@@ -1,0 +1,11 @@
+{
+  "trades": 485,
+  "net_pct": 20.833712960001407,
+  "final_equity": 12083.37129600014,
+  "profit_factor": 1.061378972696359,
+  "win_rate": 24.329896907216494,
+  "max_dd_pct": 34.13349736437339,
+  "max_consecutive_losses": 23,
+  "folds_tested": 4,
+  "folds_positive": 2
+}
