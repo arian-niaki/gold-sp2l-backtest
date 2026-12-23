@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-12-23T01:26:04Z",
+  "start_utc": "2021-01-01 00:00 UTC",
+  "split_utc": "2024-07-01 00:00 UTC",
+  "holdout_end": "2025-12-31 (data ends 2025-12-30 23:59 UTC)",
+  "broker_day": "00:00 UTC",
+  "weekend": "Saturday/Sunday UTC",
+  "weekend_rule": "no new entries whose entry time (bar close) is Saturday/Sunday UTC; any open trade is closed at the last bar closing at or before Saturday 00:00 UTC (week start Monday + 5 days); if the next bar gaps past the cutoff it is closed at that bar open",
+  "risk_per_trade": "1% of current equity; leverage cap notional = equity*cap/entry_px",
+  "upfront_spread": "bid OHLC + fixed full spread (scalp_engine.BY_SYMBOL)",
+  "swap": "0.015% per calendar day of open position (snd_events.SWAP_PER_DAY)",
+  "total_days": 1826,
+  "mc_sims": 1000,
+  "mc_seed": 20261223,
+  "margin_note": "SGB cap applied to notional; margin not modelled separately because 1% risk and stop distance bound exposure; cap binds when equity*leverage/entry_px < risk-based units.",
+  "baseline_note": "The fast engine snd_engine.run_sim and this detailed engine agree exactly on all four cells at \"all\" with original leverage (BRN 15m +13.88%, LTC 60m +9.69%, LTC 15m +51.26%, LTC 5m +408.87%). The previous report table 2a / snd_hyp_cells.csv listed LTC 5m as IS +31.73%, OOS +333.40% (+470.92%), which is not reproducible by either engine; table 1b and leverage table 2e of that report list +20.29% / +323.03% (+408.87%), matching this study. LTC 15m OOS differs by ~0.29pp in snd_hyp_cells (+8.72% vs +8.43%); BRN and LTC 60m match exactly.",
+  "leverage": {
+    "LTCUSD": {"cap": 10.0, "original": 10.0, "variants": [10.0, 5.0, 2.0, 1.0]},
+    "BRNUSD": {"cap": 20.0, "original": 0.0, "variants": [0.0, 20.0, 10.0, 5.0, 2.0, 1.0]}
+  },
+  "cells": [{"symbol": "LTCUSD", "tf": "5m"}, {"symbol": "LTCUSD", "tf": "15m"}, {"symbol": "LTCUSD", "tf": "60m"}, {"symbol": "BRNUSD", "tf": "15m"}],
+  "data": {
+    "LTCUSD 5m": {"first_utc": "2021-01-01 00:00", "last_bar_open_utc": "2025-12-30 23:55", "last_bar_close_utc": "2025-12-31 00:00", "events": 4737, "tf_ms": 300000, "spread": 0.06, "commission_rt": 0.0, "lot_size": 0.0, "original_leverage": 10.0},
+    "LTCUSD 15m": {"first_utc": "2021-01-01 00:00", "last_bar_open_utc": "2025-12-30 23:45", "last_bar_close_utc": "2025-12-31 00:00", "events": 989, "tf_ms": 900000, "spread": 0.06, "commission_rt": 0.0, "lot_size": 0.0, "original_leverage": 10.0},
+    "LTCUSD 60m": {"first_utc": "2021-01-01 00:00", "last_bar_open_utc": "2025-12-30 23:00", "last_bar_close_utc": "2025-12-31 00:00", "events": 122, "tf_ms": 3600000, "spread": 0.06, "commission_rt": 0.0, "lot_size": 0.0, "original_leverage": 10.0},
+    "BRNUSD 15m": {"first_utc": "2021-01-04 00:00", "last_bar_open_utc": "2025-12-30 21:45", "last_bar_close_utc": "2025-12-30 22:00", "events": 355, "tf_ms": 900000, "spread": 0.04, "commission_rt": 0.0, "lot_size": 0.0, "original_leverage": 0.0}
+  },
+  "stability_summary": {
+    "LTCUSD 5m": {"variants": 15, "both_positive": 6, "is_positive": 6, "oos_positive": 13},
+    "LTCUSD 15m": {"variants": 15, "both_positive": 13, "is_positive": 15, "oos_positive": 13},
+    "LTCUSD 60m": {"variants": 15, "both_positive": 12, "is_positive": 13, "oos_positive": 14},
+    "BRNUSD 15m": {"variants": 15, "both_positive": 7, "is_positive": 7, "oos_positive": 14}
+  },
+  "elapsed_sec": 19.8,
+  "row_counts": {"main": 34, "mc": 34, "walkforward": 4, "stability": 60, "primary_trades": 826}
+}
