@@ -3,7 +3,7 @@ NDXUSD,1m,et,4,2,2.668016,9.470598,99,800,"anchored expanding train 2021-01-01..
 NDXUSD,3m,et,4,4,27.980527,11.051481,263,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
 NDXUSD,5m,et,4,3,15.097429,14.59451,148,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
 NDXUSD,15m,et,4,3,12.098678,8.668826,227,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
-DJIUSD,1m,et,4,0,-16.059625,7.61726,42,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
+DJIUSD,1m,et,4,0,-17.059625,7.61726,42,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
 DJIUSD,3m,et,4,2,-4.428668,6.872193,49,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
 DJIUSD,5m,et,4,2,-7.029145,10.23365,68,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
 DJIUSD,15m,et,4,2,4.584018,5.419021,99,800,"anchored expanding train 2021-01-01..train_end, next 6m test; IS only; random refit 800 configs/fold"
