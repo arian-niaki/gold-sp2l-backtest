@@ -1,0 +1,63 @@
+{
+  "study": "Topstep50K R3 trend-pullback port: 11 symbols x 1m/3m/5m/15m",
+  "source": "files/topstep50k_r3_trend_pullback.rq.txt",
+  "data": "Dukascopy 1m bid OHLC 2021-01-01..2025-12-30; no volume",
+  "split": {
+    "is_end": "2024-06-30",
+    "holdout_start": "2024-07-01",
+    "holdout_end": "2025-12-30"
+  },
+  "timezone": "ET clock: 09:30 America/New_York per date via zoneinfo (14:30 UTC EST, 13:30 UTC EDT); own clock: each symbol's local session; clock offsets from open, flatten before own close",
+  "vwap": "equal-weight cumulative typical price (H+L+C)/3 from session open through current bar (no volume data)",
+  "baseline": {
+    "clock": "et",
+    "trend_off": 60,
+    "judge_mode": 1,
+    "trend_k": 0.0,
+    "range_pos": 0.5,
+    "ema_len": 13,
+    "pb_tol": 1.25,
+    "pb_ref": 1,
+    "vwap_gate": 1,
+    "cont_atr": 0.0,
+    "stop_mode": 1,
+    "swing_n": 8,
+    "stop_buf": 0.1,
+    "atr_mult": 1.0,
+    "min_stop_atr": 0.5,
+    "max_stop_pts": 80.0,
+    "rr": 2.0,
+    "last_entry_off": 180,
+    "flatten_before_close": 10,
+    "filter": "none",
+    "mode": "BOTH",
+    "sizing": "risk_usd",
+    "risk_usd": 400.0,
+    "max_contracts": 50,
+    "cost_rt": 3.0,
+    "daily_loss_stop": 800.0,
+    "daily_profit_cap": 1000.0,
+    "max_trades_day": 1,
+    "max_losses_day": 2,
+    "allow_long": true,
+    "allow_short": true
+  },
+  "stage_c": {
+    "configs_per_cell": 4000,
+    "search_method": "deterministic random search over discrete strategy grid plus baseline",
+    "sizing": "1% risk per trade",
+    "min_is_trades": 30,
+    "gates": "IS DD<12%, IS daily loss<5%, zero 5% breach days",
+    "cells": 76
+  },
+  "walkforward": {
+    "folds": 4,
+    "refit_configs_per_fold": 800,
+    "method": "anchored expanding train, next 6 months test, IS only"
+  },
+  "monte_carlo": {
+    "resamples": 1000
+  },
+  "cells": 76,
+  "unique_cells": 76
+}
