@@ -1,0 +1,35 @@
+{
+  "cells": 44,
+  "symbols": [
+    "BRNUSD",
+    "DAXEUR",
+    "DJIUSD",
+    "DSHUSD",
+    "ETHUSD",
+    "EURUSD",
+    "LTCUSD",
+    "NDXUSD",
+    "SPXUSD",
+    "XAGUSD",
+    "XAUUSD"
+  ],
+  "timeframes": [
+    "15m",
+    "1m",
+    "3m",
+    "5m"
+  ],
+  "modules": [
+    "orb",
+    "or_momentum",
+    "trend_pullback",
+    "fib_pullback",
+    "btb_sp2l",
+    "snd",
+    "mean_reversion"
+  ],
+  "search_configs": 24,
+  "module_presets": 19,
+  "note": "sandbox module set; no third-party framework installed",
+  "elapsed_seconds": 137.2
+}
