@@ -184,6 +184,8 @@ Search method: grid over 24 router hyper-parameter combinations (vote_min in {-0
 |XAUUSD 5m|53.3/8.1/217|32.6/1.33/10.0/145|0/4|0.47/0.85/0.83|80|PROMISING|
 |XAUUSD 15m|95.1/7.6/217|18.3/1.25/7.2/141|3/4|0.34/0.72/0.69|100|ROBUST|
 
+**Fixed-contract sizing (what it would do).** All Stage A/B/C numbers use 1% risk in fractional base units. No separate fixed-contract simulation was added here. With fixed contracts (1 lot per signal, repo lot_size: 1 for indices/oil/crypto, 100 for XAUUSD, 5000 for XAGUSD, 100000 for EURUSD), risk per trade varies with stop distance: one XAU/XAG/EURUSD lot usually risks more than the $100 (1%) budget, so fixed-contract must either skip those trades or run several times the intended risk, while one fixed unit in indices and crypto is much smaller than the 1% size. The verdicts above therefore describe the 1% fractional sizing only; this is the same convention as the trend-pullback study.
+
 **Validity and verdicts:** valid IS configs exist in 31/44 cells; no valid config in 13 cells (BRNUSD 3m, DAXEUR 1m, DAXEUR 3m, DSHUSD 15m, DSHUSD 1m, DSHUSD 3m, DSHUSD 5m, ETHUSD 1m, ETHUSD 3m, LTCUSD 1m, LTCUSD 3m, LTCUSD 5m, NDXUSD 5m). Verdicts: ROBUST 3, PROMISING 10, WEAK 1, FAIL_PROP_OOS 17, other/no-valid 13. For context, 45 of the 76 trend-pullback cells failed the prop gate in the previous study; these 44 multi-agent cells use the same verdict rules.
 
 Verdict codes and flags are in `overfitting_assessment.csv`. ROBUST: valid IS, positive IS and OOS, >=30 OOS trades, OOS prop pass, >=3/4 walk-forward positive, stable neighbours, MC P12<=0.50. PROMISING: OOS prop pass, >=30 OOS trades, (>=2/4 WF or stable). FAIL_PROP_OOS: OOS prop fail. WEAK/FAIL_OOS otherwise.
@@ -287,3 +289,5 @@ Files: `results/multiagent/` CSV tables and manifest; `results/multiagent/charts
 - **بهترین سلول:** XAUUSD 5m (PROMISING): IS 53.3٪، هولداوت 32.6٪، PF هولداوت 1.33، افت هولداوت 10.0٪، 145 معامله. پنج سلول برتر و پارامترها در بخش ۵ گزارش آمده است.
 
 - **محدودیت:** فریم‌ورک‌ها واقعاً اجرا نشدند؛ داده bid و بدون حجم است؛ جدول مسیریابی و رأی قواعد ساده دارند؛ ریسک بیش‌برازش جدی است و سلول‌های ناموفق پنهان نشده‌اند.
+
+- **اندازه پوزیشن:** همه نتایج با ریسک ۱٪ و واحد کسری است؛ تست جداگانه fixed-contract انجام نشد. با یک قرارداد ثابت، ریسک هر معامله با فاصله استاپ عوض می‌شود و یک لات XAU/XAG/EURUSD معمولاً بیش از ۱۰۰ دلار ریسک دارد، بنابراین باید آن معاملات حذف شوند یا ریسک چند برابر شود؛ اعداد این گزارش فقط اندازه‌گیری ۱٪ کسری است.
