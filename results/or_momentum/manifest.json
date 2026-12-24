@@ -1,0 +1,31 @@
+{
+  "study": "Opening Range Momentum 11 symbols x 1m/3m/5m/15m",
+  "data": "Dukascopy 1m bid OHLC 2021-01-01..2025-12-30; no volume",
+  "split": {
+    "is_end": "2024-06-30",
+    "holdout_start": "2024-07-01",
+    "holdout_end": "2025-12-30"
+  },
+  "timezone": "09:30 America/New_York converted per date with zoneinfo (14:30 UTC EST, 13:30 UTC EDT); own-session-open variant uses local session open in UTC",
+  "baseline": {
+    "range_min": 5,
+    "wick_body": 0.09,
+    "wick_ratio": 1.5,
+    "retest": 1,
+    "atr_mult": 1.4,
+    "rr": 2.0,
+    "exit_offset": 0,
+    "filter": "none",
+    "mode": "BOTH",
+    "fixed_contracts": 10.0,
+    "stop_mode": "atr"
+  },
+  "grid": {
+    "stage_c_per_cell": 38880,
+    "cells": 44,
+    "stage_c_total": 1710720,
+    "wf_refit_per_fold": 1296
+  },
+  "cells": 44,
+  "elapsed_sec": 124.70734548568726
+}
