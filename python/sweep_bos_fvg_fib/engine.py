@@ -14,7 +14,7 @@ implemented here from scratch as one ordered state machine:
      impulse leg from sweep extreme to BOS extreme (or the widened variants).
 
 Costs, split and prop gate follow the same conventions as the earlier studies:
-ET session bars, signal on close, entry at next bar open, half spread per side,
+Full 24-hour raw bars in UTC days, signal on close, entry at next bar open, half spread per side,
 commission and swap, 1% fractional risk on $10,000, realised R clipped to
 +/-8R, IS 2021-01-01..2024-06-28, locked holdout 2024-07-01..2025-12-30.
 """
@@ -262,7 +262,7 @@ def make_cell(prep: Dict[str, object], tf_min: int, symbol: str,
     good = np.isfinite(atr) & (atr > 0)
     for i in range(25, n):
         if good[i] and np.all(good[i - 20:i + 1]):
-            m = float(np.mean(atr[i - 20:i + 21]))
+            m = float(np.mean(atr[i - 20:i + 1]))
             if m > 0:
                 atr_ratio[i] = atr[i] / m
     ts = np.asarray(b["ts"], dtype=np.int64)
