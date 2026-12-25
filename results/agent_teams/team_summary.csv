@@ -1,0 +1,7 @@
+team,cells,valid_cells,robust,promising,weak,fail_is,no_valid,pass_oos,pass_verdict,oos_net_sum_pct,oos_net_mean_pct,oos_net_median_pct,oos_trades_total,oos_dd_mean_pct
+TREND,44,9,0,1,2,3,33,3,1,8.489358,0.943262,0.0,240,4.040317
+MEAN_REVERSION,44,4,0,0,1,0,18,4,0,-1.619562,-0.404891,-0.558481,12,0.975549
+BREAKOUT,44,27,2,3,3,8,14,10,5,58.380951,2.162257,0.0,1268,3.156106
+PRICE_ACTION_SMC,44,20,0,6,4,4,7,12,6,18.027607,0.90138,0.21564,1600,2.496001
+MOMENTUM,44,20,0,3,2,8,17,9,3,12.12821,0.60641,0.0,376,3.124272
+META,44,22,1,4,4,2,20,9,5,63.508937,2.88677,0.0,554,2.587493
