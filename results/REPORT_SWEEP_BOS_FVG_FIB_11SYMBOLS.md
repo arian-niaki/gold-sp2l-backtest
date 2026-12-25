@@ -144,7 +144,6 @@ Note: best/worst month is the full 2021-2025 trade equity chain. `OOS prop` is t
 | single_tf | SINGLE 5m | DSHUSD | WEAK | 14.87 | 37 | 2.65 | 1.27 | 50.0% | 5.50 | 16 | 0.53 | 2/4 | 0.010 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS |
 | single_tf | SINGLE 3m | DJIUSD | WEAK | 0.03 | 30 | 1.80 | 1.13 | 41.7% | 7.35 | 24 | 0.46 | 2/4 | 0.120 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS |
 | single_tf | SINGLE 3m | SPXUSD | WEAK | 7.37 | 36 | 1.09 | 1.09 | 42.1% | 5.91 | 19 | 0.28 | 1/4 | 0.030 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS;WF_LT_2_OF_4 |
-| single_tf | SINGLE 5m | DSHUSD | WEAK | 14.87 | 37 | 2.65 | 1.27 | 50.0% | 5.50 | 16 | 0.53 | 2/4 | 0.010 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS |
 | multi_tf | MTF 5m>3m | DAXEUR | WEAK | 15.95 | 54 | 1.62 | 1.12 | 37.5% | 4.90 | 24 | 0.41 | 1/4 | 0.035 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS;WF_LT_2_OF_4 |
 | multi_tf | MTF 5m>1m | DAXEUR | WEAK | 2.44 | 35 | 0.33 | 1.11 | 58.3% | 2.17 | 12 | 0.08 | 0/4 | 0.000 | no | OOS_TRADES_LT_30;UNSTABLE_NEIGHBORS;WF_LT_2_OF_4 |
 
