@@ -1,0 +1,19 @@
+rule,limit,value,status,note
+"Daily loss limit (5% of day-start balance), worst realised day",<= 5.00%,-0.2590%,PASS,worst realised day USD -29.15
+"Daily loss limit (5%), worst day-end mark-to-market day",<= 5.00%,-0.2590%,PASS,worst MTM day USD -29.15; intraday extremes not sampled
+"Total loss limit (12% of initial), max DD day-end realised curve",<= 12.00%,1.1517%,PASS,"from $10,000 initial"
+"Total loss limit (12%), max DD exit-level realised curve",<= 12.00%,1.2018%,PASS,
+"Total loss limit (12%), max DD mark-to-market day-end curve",<= 12.00%,1.1517%,PASS,open positions marked at 00:00 UTC with raw 1m close; XAUUSD not in set A
+Crypto leverage 1:10,<= 10x,max 0.10x,PASS,"DSHUSD, ETHUSD at 0.05% risk"
+Oil leverage 1:20,<= 20x,max 0.02x,PASS,BRNUSD
+Index leverage 1:100 (DJI 1:50),<= 100x (DJI 50x),max 2.24x,PASS,"NDXUSD, SPXUSD, DAXEUR"
+No crypto trades on Saturday/Sunday (UTC),0 entries,0 entries,PASS,"DSHUSD, ETHUSD"
+One position per symbol at a time,0 collisions,0 skipped; max open 4,PASS,"6 strategies on 6 distinct symbols; tie rule: first trade keeps slot, later same-symbol signal skipped"
+Worst-case simultaneous stop risk,<= 3% (SGB risk cap),0.200% (4 positions x 0.05%); peak open risk 0.200%,PASS,at 1% risk it would be 6% with 6 positions
+Every month positive (Arian rule),0 negative months,14 negative of 60 months,FAIL,worst month -0.375%
+No position open into month-end,0 trades,0 trades cross a month boundary,PASS,Set B has 4 (XAUUSD); set A has 0
+Profit factor,> 1.00,1.546,PASS,"combined portfolio, full 2021-2025"
+Monte Carlo P12 breach,<= 0.50,0.000,PASS,"1,000 bootstrap resamples of combined trade R at 0.05% risk"
+SGB stage 1 target 8% / 10%,reachable,best month 1.724%; avg month 0.4669%,FAIL,"at average month speed: 17 months to 8%, 21 months to 10%"
+SGB stage 2 target 4% / 5%,reachable,best month 1.724%; avg month 0.4669%,FAIL,"at average month speed: 9 months to 4%, 11 months to 5%"
+Risk per trade within SGB 2-3% cap,<= 2% (3% max),0.05%,PASS,risk kept at 0.05% as instructed

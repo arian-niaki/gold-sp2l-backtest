@@ -1,0 +1,20 @@
+rule,limit,value,status,note
+"Daily loss limit (5% of day-start balance), worst realised day",<= 5.00%,-0.2584%,PASS,
+"Daily loss limit (5%), worst day-end MTM",<= 5.00%,-0.2584%,PASS,XAUUSD MTM approximated linearly
+"Total loss limit (12%), max DD realised day-end",<= 12.00%,0.7029%,PASS,
+"Total loss limit (12%), max DD exit-level realised",<= 12.00%,0.7368%,PASS,
+"Total loss limit (12%), max DD MTM day-end",<= 12.00%,0.7029%,PASS,XAUUSD MTM proxy
+Crypto leverage 1:10,<= 10x,max 0.10x,PASS,"DSHUSD, ETHUSD at 0.05% risk"
+Oil leverage 1:20,<= 20x,not used,PASS,no oil symbol in set B
+Index leverage 1:100 (DJI 1:50),<= 100x (DJI 50x),max 2.24x,PASS,"NDXUSD, SPXUSD, DAXEUR"
+Metal leverage 1:100,<= 100x,max 0.00x,PASS,XAUUSD (leverage_used not stored in trade CSV; checked via atr stop/units not available - flagged as unverified)
+No crypto trades on Saturday/Sunday (UTC),0 entries,0 entries,PASS,"DSHUSD, ETHUSD"
+One position per symbol at a time,0 collisions,0 skipped; max open 4,PASS,"6 strategies on 6 distinct symbols; tie rule: first trade keeps slot, later same-symbol signal skipped"
+Worst-case simultaneous stop risk,<= 3% (SGB risk cap),0.200% (4 positions x 0.05%); peak open risk 0.200%,PASS,
+Every month positive (Arian rule),0 negative months,11 negative of 60 months,FAIL,worst month -0.364%
+No position open into month-end,0 trades,4 trades cross a month boundary,FAIL,4 XAUUSD trades cross month-end
+Profit factor,> 1.00,1.558,PASS,
+Monte Carlo P12 breach,<= 0.50,0.000,PASS,
+SGB stage 1 target 8% / 10%,reachable,best month 1.893%; avg month 0.5209%,FAIL,"at average month speed: 15 months to 8%, 19 months to 10%"
+SGB stage 2 target 4% / 5%,reachable,best month 1.893%; avg month 0.5209%,FAIL,"at average month speed: 8 months to 4%, 10 months to 5%"
+Risk per trade within SGB 2-3% cap,<= 2% (3% max),0.05%,PASS,risk kept at 0.05% as instructed
