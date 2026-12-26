@@ -1,0 +1,25 @@
+name: assemble-variants-portfolio
+on:
+  push:
+    paths:
+      - results/_transfer_v/READY
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: decode and commit
+        run: |
+          set -e
+          cat results/_transfer_v/p_* | tr -d '\n' > /tmp/all.b64
+          base64 -d /tmp/all.b64 > /tmp/all.tar.xz
+          tar xJf /tmp/all.tar.xz -C .
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add results/REPORT_PORTFOLIO_TOP5_0P05RISK.md results/REPORT_SWEEP_BOS_FVG_FIB_VARIANTS_11SYMBOLS.md results/portfolio_top5 results/sweep_bos_fvg_fib_variants
+          git rm -r -q results/_transfer_v
+          git rm -q .github/workflows/assemble-variants-portfolio.yml
+          git commit -m "Add portfolio 0.05% risk study and sweep-BOS-FVG-Fib variants deliverables"
+          git push
