@@ -1,0 +1,6 @@
+entry_tf,cells,is_trades,oos_trades,is_net_mean_pct,oos_net_mean_pct,is_net_median_pct,oos_net_median_pct,is_positive_cells,oos_positive_cells,oos_pf_median,oos_dd_mean,oos_prop_pass_cells,best_oos_cell,best_oos_net_pct
+15m,11,671,271,6.781555,-2.645869,6.784649,-5.195416,8,4,0.62393,7.87217,4,DAXEUR 15m,17.836325
+1h,11,524,194,5.125172,-6.015291,3.927615,-6.421148,7,2,0.500928,8.377658,2,SPXUSD 1h,3.495502
+1m,11,576,202,5.868495,-2.730823,2.382014,-0.622749,8,5,0.898811,7.299286,5,DAXEUR 1m,7.666955
+3m,11,636,285,-1.016431,-5.706144,-2.843383,-6.855213,5,2,0.67545,10.741161,2,DSHUSD 3m,1.135663
+5m,11,1125,500,52.386749,-5.941653,-2.580325,-4.331657,5,4,0.803914,13.398081,4,DAXEUR 5m,13.218132
