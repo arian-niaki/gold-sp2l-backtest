@@ -1,0 +1,8 @@
+module,symbol,entry_tf,verdict,best_cfg,oos_net_pct
+sp2l,NDXUSD,15m,WEAK,lookback=40;gap=price_gap;session=tokyo;buffer=0.1;tp=2R,1.571652
+vwap_mr,SPXUSD,15m,FAIL_PROP,session_start=ny_open;stop_k=1.5;tp=2R,-44.074373
+vwap_tp,NDXUSD,15m,FAIL_PROP,session_start=ny_open;depth=vwap;tp=1:3,4.261701
+nybox,NDXUSD,15m,ROBUST,min_gap_atr=0.1;stop=gap_far;buffer=0.1;tp=1:2,200.728395
+rsi_div,DAXEUR,15m,FAIL_PROP,pivot_n=5;rsi=14;div=hidden;buffer=0.1;tp=3R,32.095438
+pdhl,XAUUSD,3m,FAIL_PROP,variant=continuation;level_buffer_atr=0.0;window_min=120;stop_buffer=0.05;tp=3R,55.420295
+silver,LTCUSD,5m,FAIL_PROP,window_mode=all3;fill=window_end;buffer=0.05;tp=window_hl,297.298985

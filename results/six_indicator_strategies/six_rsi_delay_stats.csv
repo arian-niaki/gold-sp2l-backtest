@@ -1,0 +1,5 @@
+symbol,entry_tf,pivot_n,window,pivots_in_window,median_move_pivot_to_confirmation_usd,median_move_atr,confirmation_delay_minutes
+XAUUSD,15m,5,2025-08-01..2025-12-30,1239,9.7,1.668,75
+XAUUSD,15m,3,2025-08-01..2025-12-30,1965,7.44,1.324,45
+XAUUSD,5m,5,2025-08-01..2025-12-30,3578,5.27,1.647,25
+XAUUSD,5m,3,2025-08-01..2025-12-30,5661,4.22,1.315,15

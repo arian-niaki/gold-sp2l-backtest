@@ -1,0 +1,5 @@
+entry_tf,cells,is_trades,oos_trades,is_net_mean_pct,oos_net_mean_pct,is_net_median_pct,oos_net_median_pct,is_positive_cells,oos_positive_cells,oos_pf_median,oos_dd_mean,oos_prop_pass_cells,best_oos_cell,best_oos_net_pct
+15m,77,136963,28307,1617.598309,-23.748929,-68.824005,-16.032923,15,14,0.661081,34.397172,9,NDXUSD 15m,200.728395
+1m,77,731088,314850,-57.229921,-66.483448,-99.99835,-99.44444,8,9,0.530278,77.292802,2,DAXEUR 1m,167.893491
+3m,77,362994,154756,-28.58123,-52.652961,-92.823698,-79.189908,13,13,0.652682,67.1994,3,NDXUSD 3m,175.607933
+5m,77,271094,115667,-27.207549,-42.557238,-86.729087,-61.344071,16,15,0.672856,60.665042,4,LTCUSD 5m,297.298985
