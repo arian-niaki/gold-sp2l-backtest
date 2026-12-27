@@ -1,0 +1,26 @@
+name: assemble-six
+on:
+  push:
+    paths:
+      - results/_transfer_six/READY
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decode and unpack
+        run: |
+          cat results/_transfer_six/p_* | tr -d '\n' | base64 -d | tar xJf - -C .
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add results/REPORT_SIX_INDICATOR_STRATEGIES_11SYMBOLS.md results/six_indicator_strategies python/six_indicator_strategies
+          git rm -r -q results/_transfer_six || true
+          git rm -q .github/workflows/assemble-six.yml || true
+          git commit -m "Add six-indicator strategies study on 11 symbols x 4 timeframes" || true
+          git push
