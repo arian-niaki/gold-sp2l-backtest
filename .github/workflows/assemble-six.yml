@@ -19,7 +19,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add results/REPORT_SIX_INDICATOR_STRATEGIES_11SYMBOLS.md results/six_indicator_strategies python/six_indicator_strategies
+          git add results/REPORT_SIX_INDICATOR_STRATEGIES_11SYMBOLS.md results/six_indicator_strategies
           git rm -r -q results/_transfer_six || true
           git rm -q .github/workflows/assemble-six.yml || true
           git commit -m "Add six-indicator strategies study on 11 symbols x 4 timeframes" || true
