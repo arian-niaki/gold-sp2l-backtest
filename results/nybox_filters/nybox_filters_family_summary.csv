@@ -1,0 +1,11 @@
+family,variants,cells,is_selected_pass,is_selected_real_pass,selected_oos_positive,selected_oos_net_ge_base,variant_rows,variant_rows_oos_positive,variant_rows_pass,variant_rows_real_pass,variant_rows_oos_net_ge_base,variant_rows_oos_blocked_gt0,mean_selected_oos_net_delta,median_selected_oos_net_delta,mean_selected_005_oos_net_delta
+htf_trend,3,10,0,0,10,0,30,30,1,1,1,30,-27.1373,-28.0485,-0.8647
+vwap_side,2,10,2,2,10,3,20,20,4,4,6,20,-4.5374,-3.5782,-0.1465
+box_size,2,10,0,0,10,0,20,20,0,0,0,20,-45.3876,-37.8293,-1.4472
+fvg_quality,5,10,2,2,10,2,50,50,3,3,4,50,-2.6038,-3.3076,-0.1067
+dow,4,10,2,2,10,4,40,40,3,3,5,39,-3.122,-0.7709,-0.1035
+regime,4,10,2,2,10,2,40,38,2,2,2,40,-13.7343,-14.9836,-0.4239
+confluence,5,10,0,0,10,0,50,50,0,0,0,50,-19.1986,-15.3941,-0.587
+time,2,10,1,1,10,1,20,20,4,4,4,20,-3.3013,-2.1371,-0.1092
+cost_guard,2,10,3,1,10,3,20,20,6,4,6,18,-16.5487,-2.348,-0.4303
+exit,4,10,4,3,10,5,40,40,11,9,15,0,-4.3236,-0.6783,-0.1253
