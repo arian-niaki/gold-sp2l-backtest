@@ -1,0 +1,27 @@
+name: assemble-hooper
+on:
+  push:
+    paths:
+      - results/_transfer_hooper/READY
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Assemble and push
+        run: |
+          set -e
+          cat results/_transfer_hooper/p_* | tr -d '\n' > /tmp/all.b64
+          base64 -d /tmp/all.b64 > /tmp/all.tar.xz
+          tar -xJf /tmp/all.tar.xz -C .
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add results/REPORT_HOOPER_STACKED_DIP_11SYMBOLS.md results/hooper_stacked_dip
+          git rm -r -q results/_transfer_hooper
+          git rm -q .github/workflows/assemble-hooper.yml
+          git commit -m "Add Hooper stacked dip study (report and CSVs)"
+          git push
