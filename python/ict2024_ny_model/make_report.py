@@ -86,6 +86,13 @@ def agg(trades, window="full"):
 def main() -> None:
     summary = json.loads((OUT / "_summary.json").read_text(encoding="utf-8"))
     grid = load("grid_full.csv")
+    gate_inv = {"FPO": "FAIL_PROP_OOS", "FP": "FAIL_PROP", "PROM": "PROMISING",
+                "ROB": "ROBUST", "WEAK": "WEAK", "FI": "FAIL_IS"}
+    flag_inv = {"SF": "SIGN_FLIP", "WF<=1": "WF_LE_1_OF_4", "MC>50": "MC_P12_GT_50",
+                "TR<30": "OOS_TRADES_LT_30", "PROP": "OOS_PROP_FAIL", "DD>=12": "OOS_DD_GE_12"}
+    for _r in grid:
+        _r["gate_label"] = gate_inv.get(_r["gate_label"], _r["gate_label"])
+        _r["overfit_flags"] = ";".join(flag_inv.get(x, x) for x in _r["overfit_flags"].split(",") if x)
     mainr = load("main_results.csv")
     base = [r for r in mainr if r["role"] == "base"]
     sel = [r for r in mainr if r["role"] == "is_selected"]
