@@ -1,0 +1,17 @@
+strategy,family,variants,symbols,is_selected_pass,is_selected_real_pass,selected_oos_positive,selected_oos_net_ge_base,variant_rows,variant_rows_oos_positive,variant_rows_pass,variant_rows_real_pass,variant_rows_oos_net_ge_base,mean_selected_oos_net_delta,median_selected_oos_net_delta
+stacked_dip,atr_mode,2,11,0,0,8,3,22,16,0,0,14,-0.3263,-0.5334
+stacked_dip,ema_stack,2,11,0,0,6,4,22,12,0,0,11,-0.1884,-0.3335
+stacked_dip,body_size,4,11,0,0,8,10,44,19,0,0,25,-0.3141,0.0
+stacked_dip,pullback_depth,2,11,0,0,8,8,22,11,0,0,11,-0.2538,0.0
+stacked_dip,entry_distance,3,11,0,0,7,7,33,19,0,0,16,-0.4833,0.0
+stacked_dip,follow_through,1,11,0,0,8,9,11,8,0,0,9,-0.0536,0.0
+stacked_dip,buffer,3,11,0,0,7,8,33,23,0,0,18,-0.1438,0.0055
+stacked_dip,expiry,3,11,0,0,7,9,33,19,0,0,16,0.1024,0.0
+stacked_dip,target,4,11,0,0,6,5,44,22,0,0,14,-0.6579,-0.2066
+stacked_dip,stop_buffer,2,11,0,0,7,2,22,15,0,0,6,-0.5062,-0.1314
+stacked_dip,breakeven,1,11,0,0,7,5,11,7,0,0,5,-0.5118,-0.3611
+stacked_dip,time_stop,3,11,0,0,7,5,33,23,0,0,15,-1.8287,-2.3691
+stacked_dip,day_of_week,2,11,0,0,8,6,22,14,0,0,12,-0.1586,0.0
+stacked_dip,gap_filter,2,11,0,0,6,4,22,9,0,0,8,-2.3294,-0.3054
+stacked_dip,crypto_weekend,1,11,0,0,8,8,11,8,0,0,8,-0.1493,0.0
+stacked_dip,short_mirror,1,11,0,0,4,2,11,4,0,0,2,-3.5766,-2.0296
