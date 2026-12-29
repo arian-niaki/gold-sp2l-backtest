@@ -12,12 +12,37 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Assemble and push
+      - name: Verify and assemble
         run: |
           set -e
+          expect() { local f=$1 h=$2; local got=$(tr -d '\n' < "$f" | sha256sum | cut -d' ' -f1); if [ "$got" != "$h" ]; then echo "BAD CHUNK $f"; exit 1; fi; }
+          expect results/_transfer_hooper/p_000 7ca7f6a28937e15a49e025863b40bd808bd3f6212b0a06c50be3df12dd3a6550
+          expect results/_transfer_hooper/p_001 5bf2b043e933056ef402586122266a8d3d23e3f89c06b6d8e29c13821dd9ed8c
+          expect results/_transfer_hooper/p_002 78bf91832aa4cd3f6631989ec36390d522e473c8be2588364a124cae15bb004e
+          expect results/_transfer_hooper/p_003 3d07de10aeb9bb38c13c8f96818e3bcde101b1eb103c45bbf6fa3a67f54a922a
+          expect results/_transfer_hooper/p_004 32fdc90596e2f2c31d6c2b5d07e64cfba321b7bc9a2d518a48493e6874df198c
+          expect results/_transfer_hooper/p_005 8655cddd939f68373e85f67a04a8e8f63627b1e754630953f1833054ecd1015d
+          expect results/_transfer_hooper/p_006 e6f57820d90d45a9a61230e35aba5e976de39dc94b48beddf76d513047f19231
+          expect results/_transfer_hooper/p_007 d02d5c22f5908085dc118f5a729f95de8d753bab97c3185c7ec56ba4cb9c8ada
+          expect results/_transfer_hooper/p_008 a88f39688f1628beb40e0cbb1f7368a68647cc2341901442380779ae5a44dd6c
+          expect results/_transfer_hooper/p_009 323c76f994027f16af65cd2a5b76d1e04e72044b250ea2f55f96bcc71f2010a4
+          expect results/_transfer_hooper/p_010 417811d5cd6e2cafd2e292c972fa18e76889db7ce7b12d0fde635fd34b1df889
+          expect results/_transfer_hooper/p_011 715e1ee0d876cc43dd9b0ab1af6bd6736b96b05c6b7a973f3d2c202b517295a8
+          expect results/_transfer_hooper/p_012 f5d6c0d9fefb40a9065d4a85bf5514b88e747a2212a8af96f7587347fd071339
+          expect results/_transfer_hooper/p_013 07bb57776b34c193393d32af349f5f3537f8d485d6b0b267a0f9d0083ee994fa
           cat results/_transfer_hooper/p_* | tr -d '\n' > /tmp/all.b64
           base64 -d /tmp/all.b64 > /tmp/all.tar.xz
           tar -xJf /tmp/all.tar.xz -C .
+          sha256sum -c <<'EOF'
+          d2d02add373a8c0856219080140e8e4f86184578db4ec63e9ffbc5c2a1e4556b  results/REPORT_HOOPER_STACKED_DIP_11SYMBOLS.md
+          560e2c25788860f8460d008ebef4931e121e016b9d6c7a7f25e6914602c4b426  results/hooper_stacked_dip/plain_per_symbol.csv
+          9db78ce8175bab7a1a118eb24892dfffeb516b00f3301dcb4131913a8c7a13e3  results/hooper_stacked_dip/filter_matrix.csv
+          8f029e72bb7d58f911baf9e09c77035d1fe478d6c7dc1f20c1622183eed8bfb6  results/hooper_stacked_dip/selected.csv
+          4f11b0635b0df71b2956d1dfb8a765509070180a4e3a602ffe8bc9953909d057  results/hooper_stacked_dip/folds.csv
+          adeccf856a31363064dabcddc3b5e9ed1f75130600c47c9c82437977760ea4db  results/hooper_stacked_dip/variants.csv
+          089f67f73d1d33e63a91c6abfa3c4c4517e264afd04172e6dfb63fb2da55e538  results/hooper_stacked_dip/family_summary.csv
+          21dfac8ca73dfd16e8b5536b7554928fa3db676e67c5a4faa90e37ea87015c06  results/hooper_stacked_dip/pooled.csv
+          EOF
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add results/REPORT_HOOPER_STACKED_DIP_11SYMBOLS.md results/hooper_stacked_dip
