@@ -1,0 +1,30 @@
+{
+  "grid_rows": 23760,
+  "grid_gates": {
+    "FAIL_PROP": 22672,
+    "FAIL_PROP_OOS": 808,
+    "WEAK": 206,
+    "PROMISING": 66,
+    "ROBUST": 8
+  },
+  "main_gates": {
+    "FAIL_PROP": 45,
+    "FAIL_PROP_OOS": 35,
+    "PROMISING": 3,
+    "WEAK": 5
+  },
+  "selected_gates": {
+    "FAIL_PROP_OOS": 32,
+    "PROMISING": 3,
+    "WEAK": 5,
+    "FAIL_PROP": 4
+  },
+  "base_gates": {
+    "FAIL_PROP": 41,
+    "FAIL_PROP_OOS": 3
+  },
+  "grid_oos_pos": 4190,
+  "grid_oos_pos30": 934,
+  "grid_is_valid": 1088,
+  "grid_both_pos30": 84
+}
