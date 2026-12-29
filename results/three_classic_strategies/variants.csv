@@ -1,0 +1,55 @@
+strategy,family,variant,params,rule,symbols,symbols_oos_positive,symbols_is_positive,symbols_oos_net_ge_base,symbols_oos_pf_ge_base,symbols_oos_dd_le_base,symbols_real_pass,symbols_bar_pass,median_oos_net_delta,mean_oos_net_delta,mean_is_net_pct,mean_oos_net_pct
+ibs,entry_threshold,entry_0.05,entry_th=0.05,Buy at 15:55 ET when IBS < 0.05 (base 0.10).,11,6,5,6,5,10,0,0,0.1895,-0.3709,2.4943,1.307
+ibs,entry_threshold,entry_0.15,entry_th=0.15,Buy at 15:55 ET when IBS < 0.15 (base 0.10).,11,9,7,6,6,4,1,1,1.9971,1.1448,0.3494,2.8228
+ibs,entry_threshold,entry_0.20,entry_th=0.20,Buy at 15:55 ET when IBS < 0.20 (base 0.10).,11,9,6,9,5,3,0,0,3.5734,3.6271,-1.1023,5.3051
+ibs,exit_threshold,exit_0.4,exit_th=0.40,Sell at the first later 15:55 ET check with IBS > 0.40 (base 0.50).,11,7,4,5,5,6,0,0,-0.0302,0.1468,0.3462,1.8248
+ibs,exit_threshold,exit_0.6,exit_th=0.60,Sell at the first later 15:55 ET check with IBS > 0.60 (base 0.50).,11,8,5,9,9,10,0,0,1.9855,2.0512,1.3823,3.7291
+ibs,day_range_start,range_from_0000ET,range_start=ny_midnight,Measure today's IBS range from 00:00 New York time to 15:55 New York time (base: from 00:00 UTC).,11,6,4,8,7,7,0,0,0.5035,0.2911,0.2497,1.969
+ibs,day_range_start,range_from_0930ET,range_start=ny_open,Measure today's IBS range from the New York cash open 09:30 ET to 15:55 ET (base: from 00:00 UTC).,11,7,7,7,8,7,1,1,2.2999,1.6343,3.2776,3.3122
+ibs,max_hold,hold_2d,max_hold=2,Sell at the 15:55 ET check 2 trading days after entry if still open.,11,7,4,3,2,6,1,1,-0.7922,-0.723,-0.6311,0.9549
+ibs,max_hold,hold_5d,max_hold=5,Sell at the 15:55 ET check 5 trading days after entry if still open.,11,7,4,10,10,10,1,1,0.0,0.2598,-0.009,1.9377
+ibs,max_hold,hold_10d,max_hold=10,Sell at the 15:55 ET check 10 trading days after entry if still open.,11,7,4,10,10,10,0,0,0.0,-0.1062,0.3472,1.5718
+ibs,atr_stop,stop_1.5atr,initial_stop=1.5xATR14d_prev,"Stop loss at entry minus 1.5 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,4,4,5,1,1,-0.2344,-0.1284,-1.6874,1.5496
+ibs,atr_stop,stop_2atr,initial_stop=2.0xATR14d_prev,"Stop loss at entry minus 2.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,5,5,5,1,1,-0.3672,-0.8176,-1.397,0.8603
+ibs,atr_stop,stop_3atr,initial_stop=3.0xATR14d_prev,"Stop loss at entry minus 3.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,6,6,6,1,1,0.0,-0.5724,-0.7985,1.1055
+ibs,take_profit,tp_1atr,target=1.0xATR14d_prev,"Take profit at entry plus 1.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,4,4,3,0,0,-0.2682,-0.3567,0.0474,1.3213
+ibs,take_profit,tp_2atr,target=2.0xATR14d_prev,"Take profit at entry plus 2.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,10,10,11,0,0,0.0,0.0338,0.2733,1.7117
+ibs,take_profit,tp_3atr,target=3.0xATR14d_prev,"Take profit at entry plus 3.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,7,4,11,11,11,0,0,0.0,0.0,0.4713,1.6779
+ibs,trend_filter,above_sma200,daily_close_prev>SMA200_prev,Buy only if the previous completed daily close is above the 200-day SMA of daily closes.,11,7,4,7,7,9,0,0,0.0,0.38,0.6533,2.058
+ibs,trend_filter,above_sma50,daily_close_prev>SMA50_prev,Buy only if the previous completed daily close is above the 50-day SMA of daily closes.,11,7,6,7,7,10,0,0,0.4035,-0.1689,2.2319,1.509
+ibs,short_mirror,short_ibs,entry=IBS>0.90;exit=IBS<0.50;short_only,Mirror: sell at 15:55 ET when IBS > 0.90; cover at the first later 15:55 ET check with IBS < 0.50.,11,2,3,2,1,3,0,0,-5.1134,-4.1906,-4.2627,-2.5127
+range_breakout,window,window_0200_0500,window=02:00-05:00UTC,Use the 02:00-05:00 UTC range instead of 03:00-06:00 UTC.,11,3,2,6,6,8,0,0,5.2547,11.9382,-41.6625,-6.7956
+range_breakout,window,window_0600_0900,window=06:00-09:00UTC,Use the 06:00-09:00 UTC range instead of 03:00-06:00 UTC.,11,5,5,7,6,9,0,0,9.9128,14.3912,-6.9374,-4.3426
+range_breakout,window,window_0700_1000,window=07:00-10:00UTC,Use the 07:00-10:00 UTC range instead of 03:00-06:00 UTC.,11,3,4,6,6,8,0,0,4.0722,4.4718,-25.0487,-14.262
+range_breakout,break_buffer,buffer_0.1atr15,break_buffer=0.1xATR15m,Place the stop orders 0.1 x the 15-minute ATR14(14) beyond the range high and low.,11,3,1,6,6,7,0,0,1.9913,2.1837,-46.227,-16.5501
+range_breakout,stop_rule,stop_half_range,stop=half_range,Stop at 0.5 x the range height from the entry instead of the other side of the range.,11,2,1,2,2,0,0,0,-13.0606,-14.2748,-73.7017,-33.0086
+range_breakout,stop_rule,stop_1atr15,stop=1.0xATR15m,Stop at 1.0 x the 15-minute ATR14(14) from the entry instead of the other side of the range.,11,2,0,2,2,0,0,0,-36.588,-23.6081,-88.2291,-42.3419
+range_breakout,exit_time,exit_1500utc,exit=15:00UTC,Close any open position at 15:00 UTC instead of 18:00 UTC.,11,3,1,4,4,6,0,0,-0.3581,-3.9285,-54.7152,-22.6623
+range_breakout,exit_time,exit_2100utc,exit=21:00UTC,Close any open position at 21:00 UTC instead of 18:00 UTC.,11,2,2,6,6,4,0,0,1.1514,0.0769,-47.2084,-18.6569
+range_breakout,trend_filter,above_ema200_15m,tf=15m;ema=200;side=with_trend,Long only if the last closed 15m close is above the 15m EMA200; short only if it is below.,11,5,3,9,9,8,0,0,24.9194,18.8495,-43.7324,0.1157
+range_breakout,trend_filter,above_daily_open,level_vs=day_open_00UTC,Long only if the breakout level is above the 00:00 UTC daily open; short only if it is below.,11,4,1,9,8,8,0,0,10.5032,18.1521,-55.9692,-0.5817
+range_breakout,range_size,min_range_1atr15,range>=1.0xATR15m,Trade only if the range height is at least 1.0 x the 15-minute ATR14(14).,11,2,1,11,11,11,0,0,0.0,0.1046,-51.4994,-18.6292
+range_breakout,range_size,max_range_4atr15,range<=4.0xATR15m,Trade only if the range height is at most 4.0 x the 15-minute ATR14(14).,11,2,1,6,6,9,0,0,1.4133,-0.4656,-48.0506,-19.1993
+range_breakout,prev_day,skip_after_big_day,prev_day_range>=2.0x_avg20,Skip the day after a day whose full-day range was at least 2.0 x the 20-day average daily range.,11,2,1,3,3,3,0,0,-4.4819,-4.3866,-47.5327,-23.1204
+range_breakout,reentry,max_2_trades,max_trades_per_day=2,"After a stopped-out trade, allow one more breakout entry on the same day (max 2 trades per day).",11,3,2,4,6,4,0,0,-3.255,3.0939,-57.0091,-15.6398
+range_breakout,entry_delay,delay_5min,delay=5min,Ignore breakouts in the first 5 minutes after the range ends (06:00-06:05 UTC).,11,2,1,5,6,5,0,0,-0.0703,-0.4516,-44.9641,-19.1854
+range_breakout,entry_delay,delay_15min,delay=15min,Ignore breakouts in the first 15 minutes after the range ends (06:00-06:15 UTC).,11,3,3,6,6,7,0,0,0.978,0.6671,-43.8192,-18.0667
+turnaround,sma_length,sma_20,sma_len=20,Use the 20-day SMA of daily closes instead of the 40-day SMA.,11,8,8,7,6,4,1,1,0.9469,0.9109,3.7223,1.8944
+turnaround,sma_length,sma_50,sma_len=50,Use the 50-day SMA of daily closes instead of the 40-day SMA.,11,8,7,7,8,7,0,0,0.4631,-0.0795,3.0865,0.9041
+turnaround,sma_length,sma_100,sma_len=100,Use the 100-day SMA of daily closes instead of the 40-day SMA.,11,7,7,3,5,6,0,0,-1.3653,-1.5307,1.3267,-0.5472
+turnaround,sma_length,sma_200,sma_len=200,Use the 200-day SMA of daily closes instead of the 40-day SMA.,11,7,6,2,6,7,0,0,-0.9637,-0.8301,-0.3566,0.1534
+turnaround,entry_fill,close_below_1m,fill=first_1m_close_below,Enter at the close of the first 1-minute bar whose close is below the 40-day SMA (base: limit fill when price trades below it).,11,8,6,4,4,3,0,0,-0.0394,-0.4024,2.678,0.5811
+turnaround,entry_fill,close_below_5m,fill=first_5m_close_below,Enter at the close of the first 5-minute bar whose close is below the 40-day SMA (base: limit fill when price trades below it).,11,8,6,5,5,8,0,0,-0.0959,-0.2781,1.2872,0.7055
+turnaround,entry_start,start_1000,entry_start=10:00UTC,Start watching for the entry at 10:00 UTC instead of 09:05 UTC.,11,8,8,7,6,5,1,1,0.0683,0.2308,2.8652,1.2143
+turnaround,entry_start,start_1100,entry_start=11:00UTC,Start watching for the entry at 11:00 UTC instead of 09:05 UTC.,11,9,7,6,6,6,0,0,0.0496,0.2495,2.6539,1.233
+turnaround,exit_time,exit_monday_close,exit=monday_last_bar,Sell at the close of Monday instead of Tuesday 22:55 UTC.,11,6,8,4,6,8,0,0,-0.3582,-0.2019,6.5324,0.7816
+turnaround,exit_time,exit_wednesday_2255,exit=wednesday_22:55UTC,Sell at Wednesday 22:55 UTC instead of Tuesday 22:55 UTC.,11,9,7,9,9,4,0,0,6.0627,5.2513,5.989,6.2348
+turnaround,trend_filter,daily_above_sma200,daily_close_prev>SMA200_prev,Buy only if the previous completed daily close is above the 200-day SMA of daily closes.,11,6,6,5,3,9,0,0,-0.4326,-0.8411,1.303,0.1424
+turnaround,trend_filter,sma40_rising,SMA40_prev>lag1,Buy only if the 40-day SMA of daily closes is higher than it was one day earlier.,11,2,7,3,2,6,0,0,-1.8766,-1.6567,2.4412,-0.6732
+turnaround,rsi_atr_filter,rsi14_lt35,daily_RSI14_prev<35,Buy only if the previous completed day's daily RSI(14) is below 35.,11,7,8,4,7,11,0,0,-0.7081,-0.4317,1.4464,0.5518
+turnaround,rsi_atr_filter,rsi14_lt50,daily_RSI14_prev<50,Buy only if the previous completed day's daily RSI(14) is below 50.,11,9,6,6,6,7,1,1,0.3046,0.5997,-1.3268,1.5832
+turnaround,rsi_atr_filter,atr_gt_1.2x_avg20,daily_ATR14_prev>1.2x_avg20,Buy only if the previous completed day's daily ATR14 is more than 1.2 x its 20-day average.,11,4,8,4,2,11,0,0,-2.1154,-1.2325,2.5511,-0.2489
+turnaround,stop_loss,stop_1.5atr,stop=1.5xATR14d_prev,"Stop loss at entry minus 1.5 x the previous day's daily ATR14, checked on every 1-minute bar.",11,8,6,3,3,4,0,0,-0.1902,-0.352,1.2643,0.6315
+turnaround,stop_loss,stop_2atr,stop=2.0xATR14d_prev,"Stop loss at entry minus 2.0 x the previous day's daily ATR14, checked on every 1-minute bar.",11,8,6,7,7,7,1,1,0.0,-0.0452,1.2225,0.9383
+turnaround,stop_loss,max_loss_0.5atr,stop=0.5xATR14d_prev,"Max loss cutoff: stop at entry minus 0.5 x the previous day's daily ATR14, checked on every 1-minute bar.",11,6,4,3,2,8,0,0,-1.8736,-2.0849,-1.006,-1.1014
+turnaround,short_mirror,short_turnaround,side=short_only;level=SMA40,Mirror: sell on Monday the first time price trades above the 40-day SMA; cover Tuesday 22:55 UTC.,11,4,3,4,4,4,0,0,-7.9957,-2.8149,-1.0368,-1.8314
