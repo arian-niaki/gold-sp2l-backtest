@@ -1,0 +1,30 @@
+{
+  "R1": {
+    "rows": 166320,
+    "gates": {
+      "FAIL_PROP": 163250,
+      "FAIL_PROP_OOS": 1969,
+      "WEAK": 373,
+      "PROMISING": 635,
+      "ROBUST": 93
+    },
+    "oos_pos": 14130,
+    "oos_pos30": 9654,
+    "is_valid": 3070,
+    "both_pos30": 873
+  },
+  "R2": {
+    "rows": 142560,
+    "gates": {
+      "FAIL_PROP": 132211,
+      "FAIL_PROP_OOS": 6907,
+      "PROMISING": 1683,
+      "ROBUST": 663,
+      "WEAK": 1096
+    },
+    "oos_pos": 20688,
+    "oos_pos30": 13664,
+    "is_valid": 10349,
+    "both_pos30": 2546
+  }
+}
