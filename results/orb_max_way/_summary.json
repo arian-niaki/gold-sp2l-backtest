@@ -1,0 +1,152 @@
+{
+  "single": {
+    "NDXUSD": {
+      "rows": 9216,
+      "gates": {
+        "FAIL_PROP": 8980,
+        "FAIL_PROP_OOS": 189,
+        "PROMISING": 47
+      },
+      "oos_pos": 6041,
+      "is_valid": 236,
+      "both30": 236
+    },
+    "DJIUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 16328,
+        "PROMISING": 595,
+        "ROBUST": 1369,
+        "FAIL_PROP_OOS": 140
+      },
+      "oos_pos": 8124,
+      "is_valid": 2104,
+      "both30": 1984
+    },
+    "SPXUSD": {
+      "rows": 9216,
+      "gates": {
+        "FAIL_PROP": 9216
+      },
+      "oos_pos": 4364,
+      "is_valid": 0,
+      "both30": 0
+    },
+    "DAXEUR": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 16394,
+        "ROBUST": 1381,
+        "PROMISING": 619,
+        "FAIL_PROP_OOS": 38
+      },
+      "oos_pos": 13508,
+      "is_valid": 2038,
+      "both30": 2022
+    },
+    "EURUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 18108,
+        "FAIL_PROP_OOS": 324
+      },
+      "oos_pos": 34,
+      "is_valid": 324,
+      "both30": 0
+    },
+    "XAUUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 16828,
+        "ROBUST": 417,
+        "FAIL_PROP_OOS": 442,
+        "PROMISING": 741,
+        "WEAK": 4
+      },
+      "oos_pos": 5525,
+      "is_valid": 1604,
+      "both30": 1204
+    },
+    "XAGUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 18320,
+        "PROMISING": 32,
+        "FAIL_PROP_OOS": 80
+      },
+      "oos_pos": 1108,
+      "is_valid": 112,
+      "both30": 32
+    },
+    "BRNUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 16710,
+        "FAIL_PROP_OOS": 1582,
+        "PROMISING": 140
+      },
+      "oos_pos": 328,
+      "is_valid": 1722,
+      "both30": 154
+    },
+    "ETHUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 16810,
+        "PROMISING": 760,
+        "ROBUST": 576,
+        "FAIL_PROP_OOS": 278,
+        "WEAK": 8
+      },
+      "oos_pos": 5638,
+      "is_valid": 1622,
+      "both30": 1440
+    },
+    "LTCUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 15836,
+        "PROMISING": 758,
+        "FAIL_PROP_OOS": 1260,
+        "ROBUST": 574,
+        "WEAK": 4
+      },
+      "oos_pos": 2024,
+      "is_valid": 2596,
+      "both30": 1484
+    },
+    "DSHUSD": {
+      "rows": 18432,
+      "gates": {
+        "FAIL_PROP": 18432
+      },
+      "oos_pos": 1156,
+      "is_valid": 0,
+      "both30": 0
+    }
+  },
+  "pair": {
+    "spx": {
+      "rows": 8064,
+      "gates": {
+        "FAIL_PROP": 8037,
+        "PROMISING": 17,
+        "FAIL_PROP_OOS": 10
+      },
+      "oos_pos": 4289,
+      "is_valid": 27,
+      "both30": 21
+    },
+    "ndx": {
+      "rows": 8064,
+      "gates": {
+        "FAIL_PROP": 7765,
+        "FAIL_PROP_OOS": 160,
+        "PROMISING": 139
+      },
+      "oos_pos": 5229,
+      "is_valid": 299,
+      "both30": 290
+    }
+  }
+}
