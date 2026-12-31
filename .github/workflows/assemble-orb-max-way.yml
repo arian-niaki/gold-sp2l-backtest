@@ -4,6 +4,8 @@ on:
     paths:
       - 'results/orb_max_way/_ready/READY'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   assemble:
     runs-on: ubuntu-latest
