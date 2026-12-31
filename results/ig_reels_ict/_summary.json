@@ -1,0 +1,463 @@
+{
+  "reels": {
+    "r1": {
+      "title": "ICT time cycles (Enigma counts)",
+      "symbols": {
+        "NDXUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 41,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "DJIUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "SPXUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "DAXEUR": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 20,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "EURUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "XAUUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 1,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "XAGUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "BRNUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "ETHUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "LTCUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "DSHUSD": {
+          "rows": 864,
+          "gates": {
+            "FAIL_PROP": 864
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        }
+      },
+      "rows": 9504,
+      "gates": {
+        "FAIL_PROP": 9504
+      },
+      "oos_pos": 62,
+      "is_valid": 0,
+      "both30": 0
+    },
+    "r2": {
+      "title": "PO3 + Quarterly Theory",
+      "symbols": {
+        "NDXUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1590,
+            "FAIL_PROP_OOS": 25,
+            "WEAK": 3,
+            "PROMISING": 2
+          },
+          "oos_pos": 244,
+          "is_valid": 30,
+          "both30": 5
+        },
+        "DJIUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1617,
+            "FAIL_PROP_OOS": 3
+          },
+          "oos_pos": 130,
+          "is_valid": 3,
+          "both30": 0
+        },
+        "SPXUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1564,
+            "PROMISING": 1,
+            "FAIL_PROP_OOS": 55
+          },
+          "oos_pos": 140,
+          "is_valid": 56,
+          "both30": 1
+        },
+        "DAXEUR": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1591,
+            "FAIL_PROP_OOS": 8,
+            "WEAK": 2,
+            "PROMISING": 19
+          },
+          "oos_pos": 375,
+          "is_valid": 29,
+          "both30": 19
+        },
+        "EURUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1620
+          },
+          "oos_pos": 5,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "XAUUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1620
+          },
+          "oos_pos": 247,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "XAGUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1620
+          },
+          "oos_pos": 33,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "BRNUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1619,
+            "FAIL_PROP_OOS": 1
+          },
+          "oos_pos": 24,
+          "is_valid": 1,
+          "both30": 0
+        },
+        "ETHUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1620
+          },
+          "oos_pos": 210,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "LTCUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1614,
+            "WEAK": 4,
+            "FAIL_PROP_OOS": 2
+          },
+          "oos_pos": 175,
+          "is_valid": 6,
+          "both30": 0
+        },
+        "DSHUSD": {
+          "rows": 1620,
+          "gates": {
+            "FAIL_PROP": 1619,
+            "FAIL_PROP_OOS": 1
+          },
+          "oos_pos": 83,
+          "is_valid": 1,
+          "both30": 0
+        }
+      },
+      "rows": 17820,
+      "gates": {
+        "FAIL_PROP": 17694,
+        "FAIL_PROP_OOS": 95,
+        "WEAK": 9,
+        "PROMISING": 22
+      },
+      "oos_pos": 1666,
+      "is_valid": 126,
+      "both30": 25
+    },
+    "r3": {
+      "title": "ICT 2022 model (CISD, FVG/IFVG)",
+      "symbols": {
+        "NDXUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2452,
+            "WEAK": 52,
+            "FAIL_PROP_OOS": 58,
+            "PROMISING": 18,
+            "ROBUST": 12
+          },
+          "oos_pos": 648,
+          "is_valid": 140,
+          "both30": 30
+        },
+        "DJIUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2487,
+            "FAIL_PROP_OOS": 87,
+            "WEAK": 7,
+            "PROMISING": 8,
+            "ROBUST": 3
+          },
+          "oos_pos": 428,
+          "is_valid": 105,
+          "both30": 18
+        },
+        "SPXUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2401,
+            "FAIL_PROP_OOS": 132,
+            "ROBUST": 9,
+            "PROMISING": 18,
+            "WEAK": 32
+          },
+          "oos_pos": 484,
+          "is_valid": 191,
+          "both30": 30
+        },
+        "DAXEUR": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2342,
+            "FAIL_PROP_OOS": 148,
+            "WEAK": 69,
+            "PROMISING": 18,
+            "ROBUST": 15
+          },
+          "oos_pos": 677,
+          "is_valid": 250,
+          "both30": 36
+        },
+        "EURUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2472,
+            "PROMISING": 12,
+            "WEAK": 52,
+            "FAIL_PROP_OOS": 47,
+            "ROBUST": 9
+          },
+          "oos_pos": 425,
+          "is_valid": 120,
+          "both30": 24
+        },
+        "XAUUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2415,
+            "FAIL_PROP_OOS": 124,
+            "WEAK": 35,
+            "ROBUST": 6,
+            "PROMISING": 12
+          },
+          "oos_pos": 676,
+          "is_valid": 177,
+          "both30": 21
+        },
+        "XAGUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2591,
+            "FAIL_PROP_OOS": 1
+          },
+          "oos_pos": 127,
+          "is_valid": 1,
+          "both30": 0
+        },
+        "BRNUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2434,
+            "FAIL_PROP_OOS": 99,
+            "WEAK": 59
+          },
+          "oos_pos": 330,
+          "is_valid": 158,
+          "both30": 0
+        },
+        "ETHUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2566,
+            "FAIL_PROP_OOS": 17,
+            "PROMISING": 3,
+            "WEAK": 6
+          },
+          "oos_pos": 385,
+          "is_valid": 26,
+          "both30": 6
+        },
+        "LTCUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2323,
+            "PROMISING": 12,
+            "FAIL_PROP_OOS": 165,
+            "WEAK": 92
+          },
+          "oos_pos": 594,
+          "is_valid": 269,
+          "both30": 30
+        },
+        "DSHUSD": {
+          "rows": 2592,
+          "gates": {
+            "FAIL_PROP": 2255,
+            "FAIL_PROP_OOS": 275,
+            "WEAK": 53,
+            "PROMISING": 6,
+            "ROBUST": 3
+          },
+          "oos_pos": 301,
+          "is_valid": 337,
+          "both30": 12
+        }
+      },
+      "rows": 28512,
+      "gates": {
+        "FAIL_PROP": 26738,
+        "WEAK": 457,
+        "FAIL_PROP_OOS": 1153,
+        "PROMISING": 107,
+        "ROBUST": 57
+      },
+      "oos_pos": 5075,
+      "is_valid": 1774,
+      "both30": 207
+    },
+    "r4": {
+      "title": "RTH Open Range Gap (RTH ORG)",
+      "symbols": {
+        "SPXUSD": {
+          "rows": 48,
+          "gates": {
+            "FAIL_PROP": 48
+          },
+          "oos_pos": 4,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "NDXUSD": {
+          "rows": 48,
+          "gates": {
+            "FAIL_PROP": 48
+          },
+          "oos_pos": 10,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "DJIUSD": {
+          "rows": 48,
+          "gates": {
+            "FAIL_PROP": 48
+          },
+          "oos_pos": 6,
+          "is_valid": 0,
+          "both30": 0
+        }
+      },
+      "rows": 144,
+      "gates": {
+        "FAIL_PROP": 144
+      },
+      "oos_pos": 20,
+      "is_valid": 0,
+      "both30": 0
+    },
+    "r5": {
+      "title": "Arfand gold S/alpha/beta/gamma",
+      "symbols": {
+        "XAUUSD": {
+          "rows": 432,
+          "gates": {
+            "FAIL_PROP": 432
+          },
+          "oos_pos": 17,
+          "is_valid": 0,
+          "both30": 0
+        },
+        "XAGUSD": {
+          "rows": 432,
+          "gates": {
+            "FAIL_PROP": 432
+          },
+          "oos_pos": 0,
+          "is_valid": 0,
+          "both30": 0
+        }
+      },
+      "rows": 864,
+      "gates": {
+        "FAIL_PROP": 864
+      },
+      "oos_pos": 17,
+      "is_valid": 0,
+      "both30": 0
+    }
+  }
+}
